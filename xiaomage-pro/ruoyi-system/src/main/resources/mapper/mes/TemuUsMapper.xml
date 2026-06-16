@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.mes.TemuUsMapper">
+    <resultMap type="TemuSaleProfit" id="TemuSaleProfitResult">
+        <id     property="id"                 column="id"                />
+        <result property="adSpendAll"         column="ad_spend_all"      />
+        <result property="orderPayAmtAll"     column="order_pay_amt_all" />
+        <result property="goodsNum"           column="goods_num"         />
+        <result property="amount"             column="amount"            />
+        <result property="createDate"         column="create_date"       />
+        <result property="mallId"             column="mall_id"           />
+        <result property="mallName"           column="mall_name"         />
+        <result property="status"             column="status"            />
+    </resultMap>
+
+    <select id="getTemuSaleProfit" parameterType="TemuSaleProfit" resultMap="TemuSaleProfitResult">
+        <include refid="selectTemuSaleProfitVo"/>
+        WHERE  TO_DAYS(ts.create_date) = TO_DAYS(#{createDate}) and ts.mall_id = #{mallId}
+    </select>
+
+    <sql id="selectTemuSaleProfitVo">
+        select ts.id, ts.ad_spend_all, ts.order_pay_amt_all, ts.goods_num, ts.amount, ts.create_date, ts.mall_id,
+               ts.mall_name,ts.status
+        from temu_sale_profit ts
+    </sql>
+
+    <insert id="saveTemuSaleProfit" parameterType="TemuSaleProfit" useGeneratedKeys="true" keyProperty="id">
+        insert into temu_sale_profit (
+        <if test="id != null and id != 0">id,</if>
+        <if test="adSpendAll != null ">ad_spend_all,</if>
+        <if test="orderPayAmtAll != null ">order_pay_amt_all,</if>
+        <if test="goodsNum != null  ">goods_num,</if>
+        <if test="amount != null  ">amount,</if>
+        <if test="createDate != null  ">create_date,</if>
+        <if test="mallId != null  ">mall_id,</if>
+        <if test="mallName != null ">mall_name,</if>
+        <if test="status != null  ">status</if>
+        )values(
+        <if test="id != null and id != 0">#{id},</if>
+        <if test="adSpendAll != null ">#{adSpendAll},</if>
+        <if test="orderPayAmtAll != null ">#{orderPayAmtAll},</if>
+        <if test="goodsNum != null  ">#{goodsNum},</if>
+        <if test="amount != null  ">#{amount},</if>
+        <if test="createDate != null  ">#{createDate},</if>
+        <if test="mallId != null  ">#{mallId},</if>
+        <if test="mallName != null ">#{mallName},</if>
+        <if test="status != null  ">#{status}</if>
+        )
+    </insert>
+
+    <update id="updateTemuSaleProfit" parameterType="TemuSaleProfit">
+        update temu_sale_profit
+        <set>
+            <if test="adSpendAll != null ">ad_spend_all = #{adSpendAll},</if>
+            <if test="orderPayAmtAll != null">order_pay_amt_all = #{orderPayAmtAll},</if>
+            <if test="goodsNum != null ">goods_num = #{goodsNum},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="createDate != null">create_date = #{createDate},</if>
+            <if test="mallId != null  ">mall_id = #{mallId},</if>
+            <if test="mallName != null ">mall_name = #{mallName},</if>
+            <if test="status != null  ">status = #{status},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+
+
+</mapper>

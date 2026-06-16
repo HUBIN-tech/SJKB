@@ -1,0 +1,854 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.mes.TemuOrderMapper">
+    <resultMap type="TemuOrder" id="TemuOrderResult">
+        <id     property="id"             column="id"                />
+        <result property="mallId"           column="mall_id"             />
+        <result property="mallName"            column="mall_name"              />
+        <result property="parentOrderSn"           column="parent_order_sn"              />
+        <result property="parentOrderStatus"          column="parent_order_status"            />
+        <result property="orderSn"             column="order_sn"   />
+        <result property="orderStatus"             column="order_status"   />
+        <result property="orderNum"             column="order_num"                />
+        <result property="extCode"             column="ext_code"   />
+        <result property="trackingNumber"             column="tracking_number"   />
+        <result property="packageSn"             column="package_sn"                />
+        <result property="companyName"             column="company_name"   />
+        <result property="sendWarehouseName"             column="send_warehouse_name"   />
+        <result property="parentOrderTimeStr"             column="parent_orderTime_str"                />
+        <result property="parentConfirmTimeStr"             column="parent_confirmTime_str"   />
+        <result property="parentOrderPendingEndTimeStr"             column="parent_order_pendingEndTime_str"   />
+        <result property="expectShipLatestTimeStr"             column="expect_shipLatestTime_str"                />
+        <result property="parentShippingTimeStr"             column="parent_shippingTime_str"   />
+        <result property="expectDeliveryEndTimeStr"             column="expect_deliveryEndTime_str"   />
+        <result property="parentReceiptTimeStr"             column="parent_receiptTime_str"                />
+        <result property="styleName"             column="style_name"   />
+        <result property="cost"             column="cost"   />
+        <result property="realCost"             column="real_cost"                />
+        <result property="transaction"             column="transaction"                />
+        <result property="afterSales"             column="after_sales"                />
+        <result property="freightRevenue"             column="freight_revenue"                />
+        <result property="freightRefund"             column="freight_refund"                />
+        <result property="promotionPrice"             column="promotion_price"                />
+        <result property="carriagePrice"             column="carriage_price"                />
+        <result property="returnCarriagePrice"             column="return_carriage_price"                />
+        <result property="extraPrice"             column="extra_price"                />
+        <result property="productSkuId"             column="product_sku_id"                />
+        <result property="productSkcId"             column="product_skc_id"                />
+        <result property="productSpuId"             column="product_spu_id"                />
+        <result property="originalSpecName"             column="original_spec_name"                />
+        <result property="mappingEncoding"             column="mapping_encoding"                />
+        <result property="violationPrice"             column="violation_price"                />
+    </resultMap>
+
+
+    <resultMap type="TemuSkuCode" id="TemuSkuCodeResult">
+        <id     property="id"             column="id"                />
+        <result property="extCode"           column="ext_code"             />
+        <result property="prefix"            column="prefix"              />
+        <result property="cost"           column="cost"              />
+        <result property="realCost"          column="real_cost"            />
+    </resultMap>
+
+    <resultMap type="TemuOrderSkuCode" id="TemuOrderSkuCodeResult">
+        <id     property="id"             column="id"                />
+        <result property="extCode"           column="ext_code"             />
+        <result property="num"            column="num"              />
+        <result property="originalSpecName"           column="original_spec_name"              />
+    </resultMap>
+
+
+    <resultMap type="TemuTargetAppeals" id="TemuTargetAppealsResult">
+        <id     property="id"             column="id"                />
+        <result property="parentOrderSn"           column="parent_order_sn"             />
+        <result property="violationType"            column="violation_type"              />
+        <result property="violationPrice"           column="violation_price"              />
+        <result property="appealReason"           column="appeal_reason"             />
+        <result property="appealStage"            column="appeal_stage"              />
+        <result property="isAppeal"           column="is_appeal"              />
+        <result property="mallId"           column="mall_id"             />
+        <result property="mallName"            column="mall_name"              />
+    </resultMap>
+
+
+    <sql id="selectTemuOrderVo">
+        select o.id,o.mall_id,o.mall_name,o.parent_order_sn,o.parent_order_status,o.order_sn,o.company_name,o.send_warehouse_name,o.order_status,
+               o.parent_orderTime_str,o.parent_confirmTime_str,o.parent_order_pendingEndTime_str,o.expect_shipLatestTime_str,o.tracking_number,
+               o.parent_shippingTime_str,o.expect_deliveryEndTime_str,o.parent_receiptTime_str,o.style_name,o.cost,o.real_cost,o.order_num,
+               IFNULL(o.transaction,(select t.transaction from temu_order t where t.mall_id = o.mall_id and t.product_sku_id = o.product_sku_id and t.transaction is not null order by t.parent_orderTime_str desc limit 0,1)) AS transaction,
+--                IFNULL(o.transaction,0) AS transaction,
+               o.after_sales,
+               IFNULL(o.freight_revenue,(select t.freight_revenue from temu_order t where t.mall_id = o.mall_id and t.product_sku_id = o.product_sku_id and t.freight_revenue is not null order by t.parent_orderTime_str desc limit 0,1)) AS freight_revenue,
+--                 IFNULL(o.freight_revenue,0) AS freight_revenue,
+               o.freight_refund,
+               o.promotion_price,o.carriage_price,o.return_carriage_price,o.extra_price,o.violation_price
+        from temu_order o
+        inner join mes_sys s on o.mall_id = s.mall_id
+    </sql>
+    <select id="getTemuOrder" parameterType="TemuOrder" resultMap="TemuOrderResult">
+        <include refid="selectTemuOrderVo"/>
+        <where>
+            <if test="id != null and id != ''">
+                AND o.id =#{id}
+            </if>
+            <if test="orderSn != null and orderSn != ''">
+                AND o.order_sn =#{orderSn}
+            </if>
+            <if test="parentOrderSn != null and parentOrderSn != ''">
+                AND o.parent_order_sn =#{parentOrderSn}
+            </if>
+            <if test="mallId != null and mallId != ''">
+                AND o.mall_id = #{mallId}
+            </if>
+        </where>
+        order by order_sn limit 0,1
+    </select>
+
+
+    <select id="getTemuTargetAppeal" parameterType="TemuTargetAppeals" resultMap="TemuTargetAppealsResult">
+        select * from temu_target_appeals
+        <where>
+            <if test="id != null and id != ''">
+                AND id =#{id}
+            </if>
+            <if test="parentOrderSn != null and parentOrderSn != ''">
+                AND parent_order_sn =#{parentOrderSn}
+            </if>
+            <if test="violationType != null and violationType != ''">
+                AND violation_type =#{violationType}
+            </if>
+        </where>
+    </select>
+
+    <insert id="saveTemuTargetAppeals" parameterType="TemuTargetAppeals" useGeneratedKeys="true" keyProperty="id">
+        insert into temu_target_appeals (
+        <if test="id != null and id != 0">id,</if>
+        <if test="parentOrderSn != null ">parent_order_sn,</if>
+        <if test="violationType != null  ">violation_type,</if>
+        <if test="appealReason != null  ">appeal_reason,</if>
+        <if test="appealStage != null  ">appeal_stage,</if>
+        <if test="isAppeal != null  ">is_appeal,</if>
+        <if test="mallId != null  ">mall_id,</if>
+        <if test="mallName != null  ">mall_name,</if>
+        <if test="violationPrice != null  ">violation_price</if>
+        )values(
+        <if test="id != null and id != 0">#{id},</if>
+        <if test="parentOrderSn != null ">#{parentOrderSn},</if>
+        <if test="violationType != null  ">#{violationType},</if>
+        <if test="appealReason != null  ">#{appealReason},</if>
+        <if test="appealStage != null  ">#{appealStage},</if>
+        <if test="isAppeal != null  ">#{isAppeal},</if>
+        <if test="mallId != null  ">#{mallId},</if>
+        <if test="mallName != null  ">#{mallName},</if>
+        <if test="violationPrice != null  ">#{violationPrice}</if>
+        )
+    </insert>
+
+    <update id="updateTemuTargetAppeals" parameterType="TemuTargetAppeals">
+        update temu_target_appeals
+        <set>
+            <if test="violationPrice != null  ">violation_price = #{violationPrice},</if>
+            <if test="appealReason != null  ">appeal_reason = #{appealReason},</if>
+            <if test="appealStage != null  ">appeal_stage = #{appealStage},</if>
+            <if test="isAppeal != null  ">is_appeal = #{isAppeal},</if>
+            <if test="mallId != null  ">mall_id = #{mallId},</if>
+            <if test="mallName != null  ">mall_name = #{mallName},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+
+
+    <select id="getTemuOrderSkuCode" parameterType="TemuOrderSkuCode" resultMap="TemuOrderSkuCodeResult">
+        select * from temu_order_sku_code
+        <where>
+            <if test="id != null and id != ''">
+                AND id =#{id}
+            </if>
+            <if test="extCode != null and extCode != ''">
+                AND ext_code =#{extCode}
+            </if>
+            <if test="originalSpecName != null and originalSpecName != ''">
+                AND original_spec_name =#{originalSpecName}
+            </if>
+        </where>
+        order by original_spec_name limit 0,1
+    </select>
+
+
+
+
+    <select id="getExtCode" parameterType="TemuSkuCode">
+        SELECT * FROM temu_sku_code
+        where ext_code = #{extCode} or #{extCode} like concat(prefix,'%') order by prefix desc limit 0,1
+    </select>
+
+
+
+
+    <insert id="savetemuSkuCode" parameterType="TemuSkuCode" useGeneratedKeys="true" keyProperty="id">
+        insert into temu_sku_code (
+        <if test="id != null and id != 0">id,</if>
+        <if test="extCode != null ">ext_code,</if>
+        <if test="prefix != null  ">prefix,</if>
+        <if test="cost != null  ">cost,</if>
+        <if test="realCost != null  ">real_cost</if>
+        )values(
+        <if test="id != null and id != 0">#{id},</if>
+        <if test="extCode != null ">#{extCode},</if>
+        <if test="prefix != null  ">#{prefix},</if>
+        <if test="cost != null  ">#{cost},</if>
+        <if test="realCost != null  ">#{realCost}</if>
+        )
+    </insert>
+
+    <select id="getTemuOrderList01" parameterType="TemuOrder" resultMap="TemuOrderResult">
+        select o.id
+        from temu_order o
+        <where>
+            <if test="orderSn != null and orderSn != ''">
+                AND order_sn =#{orderSn}
+            </if>
+            <if test="parentOrderSn != null and parentOrderSn != ''">
+                AND parent_order_sn =#{parentOrderSn}
+            </if>
+            <if test="mallName != null and mallName != ''">
+                AND o.mall_name like lower(concat('%', #{mallName}, '%'))
+            </if>
+            <if test="parentOrderStatus != null and parentOrderStatus != ''">
+                AND o.parent_order_status = #{parentOrderStatus}
+            </if>
+            <if test="mallId != null and mallId != ''">
+                AND o.mall_id = #{mallId}
+            </if>
+            <if test="carriagePrice != null and carriagePrice != ''">
+                and (carriage_price is null or carriage_price = 0) and tracking_number is not null
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+            <if test="parentOrderTimeStr != null "><!-- 开始时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &gt;= date_format(#{parentOrderTimeStr},'%Y%m%d')
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &lt;= date_format(#{parentOrderTimeStr},'%Y%m%d')
+            </if>
+        </where>
+    </select>
+
+    <resultMap type="TemuOrderUpload" id="TemuOrderUploadResult">
+        <result property="mallName"           column="mall_name"             />
+        <result property="productSkcId"            column="product_skc_id"              />
+        <result property="orderStatus"           column="order_status"              />
+        <result property="orderNum"           column="order_num"             />
+    </resultMap>
+
+    <select id="getTemuOrderUploadList" parameterType="TemuOrder" resultMap="TemuOrderUploadResult">
+        select o.mall_name,o.product_skc_id,count(o.parent_order_sn) as order_status,sum(o.order_num) as order_num
+        from temu_order o
+        inner join mes_sys s on o.mall_id = s.mall_id
+        <where>
+            <if test="orderSn != null and orderSn != ''">
+                AND order_sn =#{orderSn}
+            </if>
+            <if test="parentOrderSn != null and parentOrderSn != ''">
+                AND parent_order_sn =#{parentOrderSn}
+            </if>
+            <if test="mallName != null and mallName != ''">
+                AND o.mall_name like lower(concat('%', #{mallName}, '%'))
+            </if>
+            <if test="parentOrderStatus != null and parentOrderStatus != ''">
+                AND o.parent_order_status = #{parentOrderStatus}
+            </if>
+            <if test="sendWarehouseName != null and sendWarehouseName != ''">
+                AND s.sys_name like lower(concat('%', #{sendWarehouseName}, '%'))
+            </if>
+            <if test="mallId != null and mallId != ''">
+                AND o.mall_id = #{mallId}
+            </if>
+            <if test="carriagePrice != null and carriagePrice != ''">
+                and (carriage_price is null or carriage_price = 0) and tracking_number is not null
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+            <if test="parentOrderTimeStr != null "><!-- 开始时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &gt;= date_format(#{parentOrderTimeStr},'%Y%m%d')
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &lt;= date_format(#{parentOrderTimeStr},'%Y%m%d')
+            </if>
+            <if test="userName != null and userName != ''">
+                AND s.leader = #{userName}
+            </if>
+        </where>
+        group by o.mall_name,o.product_skc_id
+    </select>
+
+
+
+
+    <select id="getTemuOrderList" parameterType="TemuOrder" resultMap="TemuOrderResult">
+        select o.id,o.mall_id,o.mall_name,o.parent_order_sn,o.parent_order_status,o.order_sn,o.company_name,o.send_warehouse_name,o.order_status,
+        o.parent_orderTime_str,o.parent_confirmTime_str,o.parent_order_pendingEndTime_str,o.expect_shipLatestTime_str,o.tracking_number,
+        o.parent_shippingTime_str,o.expect_deliveryEndTime_str,o.parent_receiptTime_str,o.style_name,o.cost,o.real_cost,o.order_num,
+--         IFNULL(o.transaction,(select t.transaction from temu_order t where t.mall_id = o.mall_id and t.product_sku_id = o.product_sku_id and t.transaction is not null order by t.parent_orderTime_str desc limit 0,1)) AS transaction,
+        o.transaction,
+        o.after_sales,
+--         IFNULL(o.freight_revenue,(select t.freight_revenue from temu_order t where t.mall_id = o.mall_id and t.product_sku_id = o.product_sku_id and t.freight_revenue is not null order by t.parent_orderTime_str desc limit 0,1)) AS freight_revenue,
+        o.freight_revenue,
+        o.freight_refund,
+        o.promotion_price,o.carriage_price,o.return_carriage_price,o.extra_price,o.violation_price
+        from (select * from temu_order order by parent_orderTime_str,order_sn) o
+        inner join mes_sys s on o.mall_id = s.mall_id
+        <where>
+            <if test="orderSn != null and orderSn != ''">
+                AND order_sn =#{orderSn}
+            </if>
+            <if test="parentOrderSn != null and parentOrderSn != ''">
+                AND parent_order_sn =#{parentOrderSn}
+            </if>
+            <if test="mallName != null and mallName != ''">
+                AND o.mall_name like lower(concat('%', #{mallName}, '%'))
+            </if>
+            <if test="parentOrderStatus != null and parentOrderStatus != ''">
+                AND o.parent_order_status = #{parentOrderStatus}
+            </if>
+            <if test="sendWarehouseName != null and sendWarehouseName != ''">
+                AND s.project like lower(concat('%', #{sendWarehouseName}, '%'))
+            </if>
+            <if test="mallId != null and mallId != ''">
+                AND o.mall_id = #{mallId}
+            </if>
+            <if test="carriagePrice != null and carriagePrice != ''">
+                and (carriage_price is null or carriage_price = 0) and tracking_number is not null
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+            <if test="parentOrderTimeStr != null "><!-- 开始时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &gt;= date_format(#{parentOrderTimeStr},'%Y%m%d')
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &lt;= date_format(#{parentOrderTimeStr},'%Y%m%d')
+            </if>
+            <if test="userName != null and userName != ''">
+                AND s.leader = #{userName}
+            </if>
+        </where>
+    </select>
+
+
+    <select id="totalNum" parameterType="TemuOrder" resultMap="TemuOrderResult">
+        select
+        IFNULL(count(distinct o.parent_order_sn),0) as parent_order_sn,
+        IFNULL(sum(o.transaction),0) as transaction,
+        IFNULL(sum(o.after_sales),0) as after_sales,
+        IFNULL(sum(o.freight_revenue),0) as freight_revenue,
+        IFNULL(sum(o.freight_refund),0) as freight_refund,
+        IFNULL(sum(o.promotion_price),0) as promotion_price,
+        IFNULL(sum(o.carriage_price),0) as carriage_price,
+        IFNULL(sum(o.return_carriage_price),0) as return_carriage_price,
+        IFNULL(sum(o.violation_price),0) as violation_price,
+        IFNULL(sum(o.cost),0) as cost,
+        IFNULL(sum(o.real_cost),0) as real_cost
+        from (select * from temu_order order by parent_orderTime_str,order_sn) o
+        inner join mes_sys s on o.mall_id = s.mall_id
+        <where>
+            <if test="orderSn != null and orderSn != ''">
+                AND order_sn =#{orderSn}
+            </if>
+            <if test="parentOrderSn != null and parentOrderSn != ''">
+                AND parent_order_sn =#{parentOrderSn}
+            </if>
+            <if test="mallName != null and mallName != ''">
+                AND o.mall_name like lower(concat('%', #{mallName}, '%'))
+            </if>
+            <if test="parentOrderStatus != null and parentOrderStatus != ''">
+                AND o.parent_order_status = #{parentOrderStatus}
+            </if>
+            <if test="sendWarehouseName != null and sendWarehouseName != ''">
+                AND s.project like lower(concat('%', #{sendWarehouseName}, '%'))
+            </if>
+            <if test="mallId != null and mallId != ''">
+                AND o.mall_id = #{mallId}
+            </if>
+            <if test="carriagePrice != null and carriagePrice != ''">
+                and (carriage_price is null or carriage_price = 0) and tracking_number is not null
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+            <if test="parentOrderTimeStr != null "><!-- 开始时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &gt;= date_format(#{parentOrderTimeStr},'%Y%m%d')
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &lt;= date_format(#{parentOrderTimeStr},'%Y%m%d')
+            </if>
+            <if test="userName != null and userName != ''">
+                AND s.leader = #{userName}
+            </if>
+        </where>
+    </select>
+
+
+    <select id="getTemuOrderListByCarr" parameterType="TemuOrder" resultMap="TemuOrderResult">
+        select o.id,o.mall_id,o.mall_name,o.parent_order_sn,o.parent_order_status,o.order_sn,o.company_name,o.send_warehouse_name,
+        o.order_status,
+        o.parent_orderTime_str,o.parent_confirmTime_str,o.parent_order_pendingEndTime_str,o.expect_shipLatestTime_str,o.tracking_number,
+        o.parent_shippingTime_str,o.expect_deliveryEndTime_str,o.parent_receiptTime_str,o.style_name,o.cost,o.real_cost,o.order_num,
+        o.after_sales,o.ext_code,o.ext_code,package_sn,o.transaction,o.freight_revenue,
+        o.freight_refund,o.mapping_encoding,
+        o.promotion_price,o.carriage_price,o.return_carriage_price,o.extra_price,o.violation_price
+        from temu_order o
+        <where>
+            <if test="orderSn != null and orderSn != ''">
+                AND order_sn =#{orderSn}
+            </if>
+            <if test="parentOrderSn != null and parentOrderSn != ''">
+                AND parent_order_sn =#{parentOrderSn}
+            </if>
+            <if test="mallName != null and mallName != ''">
+                AND mall_name like lower(concat('%', #{mallName}, '%'))
+            </if>
+            <if test="parentOrderStatus != null and parentOrderStatus != ''">
+                AND parent_order_status = #{parentOrderStatus}
+            </if>
+            <if test="mallId != null and mallId != ''">
+                AND mall_id = #{mallId}
+            </if>
+            <if test="carriagePrice != null and carriagePrice != ''">
+                and (carriage_price is null or carriage_price = 0) and tracking_number is not null
+                and parent_order_sn not in (
+                select distinct parent_order_sn from temu_order where carriage_price > 0
+                )
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+            <if test="parentOrderTimeStr != null "><!-- 开始时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &gt;= date_format(#{parentOrderTimeStr},'%Y%m%d')
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &lt;= date_format(#{parentOrderTimeStr},'%Y%m%d')
+            </if>
+        </where>
+    </select>
+
+
+
+    <select id="getTemuOrderShopList" parameterType="TemuOrder" resultMap="TemuOrderResult">
+        select s.sys_name as parent_order_sn,s.mall_name,sum(o.order_num) as order_num,
+        sum(case when order_status = '已取消' THEN 1 ELSE 0 END) AS order_status,
+        sum(IFNULL(o.transaction,0)-IFNULL(o.after_sales,0)) as transaction,
+        SUM(cost) as cost,SUM(real_cost) as real_cost,sum(IFNULL(o.freight_revenue,0) - IFNULL(o.freight_refund,0)) AS freight_revenue,
+        sum(carriage_price) as carriage_price,sum(return_carriage_price) as return_carriage_price,
+        sum(promotion_price) as promotion_price,sum(extra_price) as extra_price
+        from temu_order o
+        inner join mes_sys s on o.mall_id = s.mall_id
+        <where>
+            <if test="orderSn != null and orderSn != ''">
+                AND o.order_sn =#{orderSn}
+            </if>
+            <if test="parentOrderSn != null and parentOrderSn != ''">
+                AND o.parent_order_sn =#{parentOrderSn}
+            </if>
+            <if test="mallName != null and mallName != ''">
+                AND o.mall_name like lower(concat('%', #{mallName}, '%'))
+            </if>
+            <if test="sendWarehouseName != null and sendWarehouseName != ''">
+                AND s.project like lower(concat('%', #{sendWarehouseName}, '%'))
+            </if>
+            <if test="parentOrderStatus != null and parentOrderStatus != ''">
+                AND o.parent_order_status = #{parentOrderStatus}
+            </if>
+            <if test="mallId != null and mallId != ''">
+                AND o.mall_id = #{mallId}
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+            <if test="parentOrderTimeStr != null "><!-- 开始时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &gt;= date_format(#{parentOrderTimeStr},'%Y%m%d')
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &lt;= date_format(#{parentOrderTimeStr},'%Y%m%d')
+            </if>
+            <if test="userName != null and userName != ''">
+                AND s.leader = #{userName}
+            </if>
+        </where>
+        group by s.mall_id
+
+    </select>
+
+
+    <select id="getSkuCodeList" parameterType="TemuOrder" resultMap="TemuOrderResult">
+        select sc.id,sc.ext_code,sum(o.order_num) as order_num,sc.num as product_sku_id,sc.original_spec_name
+        from temu_order_sku_code sc
+        left join temu_order o on sc.ext_code = o.ext_code and o.original_spec_name like
+        concat('%/ ',sc.original_spec_name, '%') and o.order_status != '已取消'
+        AND date_format(o.parent_orderTime_str,'%Y%m%d') &gt;= date_format('2026-01-15','%Y%m%d')
+        <if test="mallName != null and mallName != ''">
+            AND o.mall_name like lower(concat('%', #{mallName}, '%'))
+        </if>
+        <if test="mallId != null and mallId != ''">
+            AND o.mall_id = #{mallId}
+        </if>
+        <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+            AND date_format(o.parent_orderTime_str,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+        </if>
+        <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+            AND date_format(o.parent_orderTime_str,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+        </if>
+        <if test="parentOrderTimeStr != null "><!-- 开始时间检索 -->
+            AND date_format(o.parent_orderTime_str,'%Y%m%d') &gt;= date_format(#{parentOrderTimeStr},'%Y%m%d')
+            AND date_format(o.parent_orderTime_str,'%Y%m%d') &lt;= date_format(#{parentOrderTimeStr},'%Y%m%d')
+        </if>
+        left join mes_sys s on s.mall_id = o.mall_id
+        <if test="sendWarehouseName != null and sendWarehouseName != ''">
+            AND s.sys_name =#{sendWarehouseName}
+        </if>
+        group by sc.ext_code,sc.original_spec_name
+        having 1 = 1
+        <if test="extCode != null and extCode != ''">
+            AND sc.ext_code =#{extCode}
+        </if>
+        <if test="originalSpecName != null and originalSpecName != ''">
+            AND sc.original_spec_name =#{originalSpecName}
+        </if>
+    </select>
+
+    <insert id="insertTemuOrders">
+        insert into temu_order
+        (mall_name,parent_order_sn,parent_order_status,order_sn,order_status,order_num,ext_code,tracking_number,package_sn,company_name,
+        send_warehouse_name,parent_orderTime_str,parent_confirmTime_str,parent_order_pendingEndTime_str,expect_shipLatestTime_str,
+        parent_shippingTime_str,expect_deliveryEndTime_str,parent_receiptTime_str,style_name,cost,real_cost,transaction,after_sales,
+        freight_revenue,freight_refund,promotion_price,carriage_price,extra_price,product_sku_id,product_skc_id,product_spu_id,original_spec_name,mall_id)
+        values
+
+        <foreach collection="temuOrderList" item="temuOrder" index="index" separator=",">
+            (#{temuOrder.mallName},#{temuOrder.parentOrderSn},#{temuOrder.parentOrderStatus},#{temuOrder.orderSn},#{temuOrder.orderStatus},
+            #{temuOrder.orderNum},#{temuOrder.extCode},#{temuOrder.trackingNumber},#{temuOrder.packageSn},#{temuOrder.companyName},#{temuOrder.sendWarehouseName},
+            #{temuOrder.parentOrderTimeStr},#{temuOrder.parentConfirmTimeStr},#{temuOrder.parentOrderPendingEndTimeStr},#{temuOrder.expectShipLatestTimeStr},#{temuOrder.parentShippingTimeStr},
+            #{temuOrder.expectDeliveryEndTimeStr},#{temuOrder.parentReceiptTimeStr},#{temuOrder.styleName},#{temuOrder.cost},#{temuOrder.realCost},#{temuOrder.transaction},
+            #{temuOrder.afterSales},#{temuOrder.freightRevenue},#{temuOrder.freightRefund},#{temuOrder.promotionPrice},#{temuOrder.carriagePrice},#{temuOrder.extraPrice},
+            #{temuOrder.productSkuId},#{temuOrder.productSkcId},#{temuOrder.productSpuId},#{temuOrder.originalSpecName},#{temuOrder.mallId}
+             )
+        </foreach>
+    </insert>
+
+
+    <insert id="saveTemuOrder" parameterType="temuOrder" useGeneratedKeys="true" keyProperty="id">
+        insert into temu_order (
+        <if test="id != null and id != 0">id,</if>
+        <if test="mallName != null ">mall_name,</if>
+        <if test="parentOrderSn != null  ">parent_order_sn,</if>
+        <if test="parentOrderStatus != null  ">parent_order_status,</if>
+        <if test="orderSn != null  ">order_sn,</if>
+        <if test="orderStatus != null  ">order_status,</if>
+        <if test="orderNum != null ">order_num,</if>
+        <if test="extCode != null  ">ext_code,</if>
+        <if test="trackingNumber != null  ">tracking_number,</if>
+        <if test="packageSn != null  ">package_sn,</if>
+        <if test="companyName != null  ">company_name,</if>
+        <if test="sendWarehouseName != null  ">send_warehouse_name,</if>
+        <if test="parentOrderTimeStr != null  ">parent_orderTime_str,</if>
+        <if test="parentConfirmTimeStr != null  ">parent_confirmTime_str,</if>
+        <if test="parentOrderPendingEndTimeStr != null  ">parent_order_pendingEndTime_str,</if>
+        <if test="expectShipLatestTimeStr != null  ">expect_shipLatestTime_str,</if>
+        <if test="parentShippingTimeStr != null  ">parent_shippingTime_str,</if>
+        <if test="expectDeliveryEndTimeStr != null  ">expect_deliveryEndTime_str,</if>
+        <if test="parentReceiptTimeStr != null  ">parent_receiptTime_str,</if>
+        <if test="styleName != null  ">style_name,</if>
+        <if test="cost != null  ">cost,</if>
+        <if test="realCost != null  ">real_cost,</if>
+        <if test="transaction != null  ">transaction,</if>
+        <if test="afterSales != null  ">after_sales,</if>
+        <if test="freightRevenue != null  ">freight_revenue,</if>
+        <if test="freightRefund != null  ">freight_refund,</if>
+        <if test="promotionPrice != null  ">promotion_price,</if>
+        <if test="carriagePrice != null  ">carriage_price,</if>
+        <if test="extraPrice != null  ">extra_price,</if>
+        <if test="productSkuId != null  ">product_sku_id,</if>
+        <if test="productSkcId != null  ">product_skc_id,</if>
+        <if test="productSpuId != null  ">product_spu_id,</if>
+        <if test="originalSpecName != null  ">original_spec_name,</if>
+        <if test="mallId != null ">mall_id</if>
+        )values(
+        <if test="id != null and id != 0">#{id},</if>
+        <if test="mallName != null ">#{mallName},</if>
+        <if test="parentOrderSn != null  ">#{parentOrderSn},</if>
+        <if test="parentOrderStatus != null  ">#{parentOrderStatus},</if>
+        <if test="orderSn != null  ">#{orderSn},</if>
+        <if test="orderStatus != null  ">#{orderStatus},</if>
+        <if test="orderNum != null ">#{orderNum},</if>
+        <if test="extCode != null  ">#{extCode},</if>
+        <if test="trackingNumber != null  ">#{trackingNumber},</if>
+        <if test="packageSn != null  ">#{packageSn},</if>
+        <if test="companyName != null  ">#{companyName},</if>
+        <if test="sendWarehouseName != null  ">#{sendWarehouseName},</if>
+        <if test="parentOrderTimeStr != null  ">#{parentOrderTimeStr},</if>
+        <if test="parentConfirmTimeStr != null  ">#{parentConfirmTimeStr},</if>
+        <if test="parentOrderPendingEndTimeStr != null  ">#{parentOrderPendingEndTimeStr},</if>
+        <if test="expectShipLatestTimeStr != null  ">#{expectShipLatestTimeStr},</if>
+        <if test="parentShippingTimeStr != null  ">#{parentShippingTimeStr},</if>
+        <if test="expectDeliveryEndTimeStr != null  ">#{expectDeliveryEndTimeStr},</if>
+        <if test="parentReceiptTimeStr != null  ">#{parentReceiptTimeStr},</if>
+        <if test="styleName != null  ">#{styleName},</if>
+        <if test="cost != null  ">#{cost},</if>
+        <if test="realCost != null  ">#{realCost},</if>
+        <if test="transaction != null  ">#{transaction},</if>
+        <if test="afterSales != null  ">#{afterSales},</if>
+        <if test="freightRevenue != null  ">#{freightRevenue},</if>
+        <if test="freightRefund != null  ">#{freightRefund},</if>
+        <if test="promotionPrice != null  ">#{promotionPrice},</if>
+        <if test="carriagePrice != null  ">#{carriagePrice},</if>
+        <if test="extraPrice != null  ">#{extraPrice},</if>
+        <if test="productSkuId != null  ">#{productSkuId},</if>
+        <if test="productSkcId != null  ">#{productSkcId},</if>
+        <if test="productSpuId != null  ">#{productSpuId},</if>
+        <if test="originalSpecName != null  ">#{original_spec_name},</if>
+        <if test="mallId != null ">#{mallId}</if>
+        )
+    </insert>
+
+
+
+    <insert id="saveTemuOrderSkuCode" parameterType="TemuOrderSkuCode" useGeneratedKeys="true" keyProperty="id">
+        insert into temu_order_sku_code (
+        <if test="id != null and id != 0">id,</if>
+        <if test="extCode != null ">ext_code,</if>
+        <if test="num != null  ">num,</if>
+        <if test="originalSpecName != null  ">original_spec_name</if>
+        )values(
+        <if test="id != null and id != 0">#{id},</if>
+        <if test="extCode != null ">#{extCode},</if>
+        <if test="num != null  ">#{num},</if>
+        <if test="originalSpecName != null  ">#{originalSpecName}</if>
+        )
+    </insert>
+
+
+
+
+
+    <insert id="saveOrUpTemuOrder" parameterType="temuOrder" useGeneratedKeys="true" keyProperty="id">
+        insert into temu_order
+        (order_sn,mall_id,mall_name,parent_order_sn,parent_order_status,order_status,order_num,ext_code,tracking_number,package_sn,company_name,
+        send_warehouse_name,parent_orderTime_str,parent_confirmTime_str,parent_order_pendingEndTime_str,expect_shipLatestTime_str,
+        parent_shippingTime_str,expect_deliveryEndTime_str,parent_receiptTime_str,style_name,cost,real_cost,transaction,after_sales,
+        freight_revenue,freight_refund,promotion_price,carriage_price,extra_price,product_sku_id,product_skc_id,product_spu_id,original_spec_name)
+        values(
+            #{orderSn},#{mallId},#{mallName},#{parentOrderSn},#{parentOrderStatus},#{orderStatus},
+            #{orderNum},#{extCode},#{trackingNumber},#{packageSn},#{companyName},#{sendWarehouseName},
+            #{parentOrderTimeStr},#{parentConfirmTimeStr},#{parentOrderPendingEndTimeStr},#{expectShipLatestTimeStr},#{parentShippingTimeStr},
+            #{expectDeliveryEndTimeStr},#{parentReceiptTimeStr},#{styleName},#{cost},#{realCost},#{transaction},
+            #{afterSales},#{freightRevenue},#{freightRefund},#{promotionPrice},#{carriagePrice},#{extraPrice},
+            #{productSkuId},#{productSkcId},#{productSpuId},#{originalSpecName}
+            )
+            ON DUPLICATE KEY UPDATE mall_id = #{mallId},mall_name = #{mallName},parent_order_sn = #{parentOrderSn},
+                    parent_order_status = #{parentOrderStatus},order_status = #{orderStatus},order_num = #{orderNum},ext_code = #{extCode},
+                    tracking_number = #{trackingNumber},package_sn = #{packageSn},company_name = #{companyName},send_warehouse_name = #{sendWarehouseName},
+                    parent_orderTime_str = #{parentOrderTimeStr},parent_confirmTime_str = #{parentConfirmTimeStr},expect_shipLatestTime_str = #{expectShipLatestTimeStr},
+                    parent_shippingTime_str = #{parentShippingTimeStr},expect_deliveryEndTime_str = #{expectDeliveryEndTimeStr},parent_receiptTime_str = #{parentReceiptTimeStr},
+                    style_name = #{styleName},product_sku_id = #{productSkuId},
+        product_skc_id = #{productSkcId},product_spu_id = #{productSpuId},original_spec_name = #{originalSpecName};
+    </insert>
+
+    <update id="updateTemuOrder" parameterType="temuOrder">
+        update temu_order
+        <set>
+            <if test="mallId != null ">mall_id = #{mallId},</if>
+            <if test="mallName != null ">mall_name = #{mallName},</if>
+            <if test="parentOrderSn != null  ">parent_order_sn = #{parentOrderSn},</if>
+            <if test="parentOrderStatus != null  ">parent_order_status = #{parentOrderStatus},</if>
+            <if test="orderSn != null  ">order_sn = #{orderSn},</if>
+            <if test="orderStatus != null  ">order_status = #{orderStatus},</if>
+            <if test="orderNum != null ">order_num = #{orderNum},</if>
+            <if test="extCode != null  ">ext_code = #{extCode},</if>
+            <if test="trackingNumber != null  ">tracking_number = #{trackingNumber},</if>
+            <if test="packageSn != null  ">package_sn = #{packageSn},</if>
+            <if test="companyName != null  ">company_name = #{companyName},</if>
+            <if test="sendWarehouseName != null  ">send_warehouse_name = #{sendWarehouseName},</if>
+            <if test="parentOrderTimeStr != null  ">parent_orderTime_str = #{parentOrderTimeStr},</if>
+            <if test="parentConfirmTimeStr != null  ">parent_confirmTime_str = #{parentConfirmTimeStr},</if>
+            <if test="parentOrderPendingEndTimeStr != null  ">parent_order_pendingEndTime_str = #{parentOrderPendingEndTimeStr},</if>
+            <if test="expectShipLatestTimeStr != null  ">expect_shipLatestTime_str = #{expectShipLatestTimeStr},</if>
+            <if test="parentShippingTimeStr != null  ">parent_shippingTime_str = #{parentShippingTimeStr},</if>
+            <if test="expectDeliveryEndTimeStr != null  ">expect_deliveryEndTime_str = #{expectDeliveryEndTimeStr},</if>
+            <if test="parentReceiptTimeStr != null  ">parent_receiptTime_str = #{parentReceiptTimeStr},</if>
+            <if test="styleName != null  ">style_name = #{styleName},</if>
+            <if test="cost != null  ">cost = #{cost},</if>
+            <if test="realCost != null  ">real_cost = #{realCost},</if>
+            <if test="transaction != null  ">transaction = #{transaction},</if>
+            <if test="afterSales != null  ">after_sales = #{afterSales},</if>
+            <if test="freightRevenue != null  ">freight_revenue = #{freightRevenue},</if>
+            <if test="freightRefund != null  ">freight_refund = #{freightRefund},</if>
+            <if test="promotionPrice != null  ">promotion_price = #{promotionPrice},</if>
+            <if test="carriagePrice != null  ">carriage_price = #{carriagePrice},</if>
+            <if test="returnCarriagePrice != null  ">return_carriage_price = #{returnCarriagePrice},</if>
+            <if test="extraPrice != null  ">extra_price = #{extraPrice},</if>
+            <if test="productSkuId != null  ">product_sku_id = #{productSkuId},</if>
+            <if test="productSkcId != null  ">product_skc_id = #{productSkcId},</if>
+            <if test="productSpuId != null  ">product_spu_id = #{productSpuId},</if>
+            <if test="originalSpecName != null  ">original_spec_name = #{originalSpecName},</if>
+            <if test="violationPrice != null  ">violation_price = #{violationPrice},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+
+    <update id="updateTemuOrderSkuCode" parameterType="TemuOrderSkuCode">
+        update temu_order_sku_code
+        <set>
+            <if test="extCode != null ">ext_code = #{extCode},</if>
+            <if test="num != null ">num = #{num},</if>
+            <if test="originalSpecName != null  ">original_spec_name = #{originalSpecName},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+
+
+    <update id="updatePromotionPrice" parameterType="Integer" >
+        update temu_order
+        <set>
+            <if test="avgPrice != null ">promotion_price = #{avgPrice},</if>
+        </set>
+        where
+            date_format(parent_orderTime_str,'%Y%m%d') &gt;= date_format(#{beginTime},'%Y%m%d')
+        AND date_format(parent_orderTime_str,'%Y%m%d') &lt;= date_format(#{endTime},'%Y%m%d')
+        AND mall_id = #{mallId}
+    </update>
+
+    <update id="updateViolationPrice" parameterType="Integer" >
+        update temu_order
+        <set>
+            <if test="violationPrice != null ">violation_price = #{violationPrice},</if>
+        </set>
+        where parent_order_sn = #{parentOrderSn} ORDER BY order_sn ASC LIMIT 1
+    </update>
+
+    <update id="updateFreightRevenue" parameterType="Integer" >
+        update temu_order
+        <set>
+            <if test="freightRevenue != null ">freight_revenue = #{freightRevenue},</if>
+        </set>
+        where parent_order_sn = #{parentOrderSn} ORDER BY order_sn ASC LIMIT 1
+    </update>
+
+    <update id="updateFreightRefund" parameterType="Integer" >
+        update temu_order
+        <set>
+            <if test="freightRefund != null ">freight_refund = #{freightRefund},</if>
+        </set>
+        where parent_order_sn = #{parentOrderSn} ORDER BY order_sn ASC LIMIT 1
+    </update>
+
+    <update id="updateAfterSales" parameterType="Integer" >
+        update temu_order
+        <set>
+            <if test="afterSales != null ">after_sales = #{afterSales},</if>
+        </set>
+        where order_sn = #{orderSn}
+    </update>
+
+    <update id="updateTransaction" parameterType="Integer" >
+        update temu_order
+        <set>
+            <if test="transaction != null ">transaction = #{transaction},</if>
+        </set>
+        where order_sn = #{orderSn}
+    </update>
+
+
+    <update id="updateCarriagePrice" parameterType="Integer" >
+        update temu_order
+        <set>
+            <if test="carriagePrice != null ">carriage_price = #{carriagePrice},</if>
+        </set>
+        where parent_order_sn = #{parentOrderSn} ORDER BY order_sn ASC LIMIT 1
+    </update>
+
+
+    <update id="updateCost" parameterType="Integer" >
+        UPDATE temu_order
+        <set>
+            <if test="cost != null ">cost = #{cost},</if>
+            <if test="mappingEncoding != null ">mapping_encoding = #{mappingEncoding},</if>
+        </set>
+        WHERE parent_order_sn =  #{parentOrderSn} and
+        (
+        select num from (SELECT COUNT(*) num FROM temu_order WHERE parent_order_sn =  #{parentOrderSn}) a
+        ) &lt;= 1
+
+    </update>
+
+    <update id="updateRealCost" parameterType="Integer" >
+        UPDATE temu_order o
+        set o.real_cost =
+        (SELECT IFNULL(real_cost,0) FROM temu_sku_code sc where o.ext_code like concat(prefix,'%')  order by prefix desc limit 0,1 )
+        WHERE parent_order_sn =  #{parentOrderSn} and
+        (
+        select num from (SELECT COUNT(*) num FROM temu_order WHERE parent_order_sn =  #{parentOrderSn}) a
+        ) &lt;= 1
+
+
+    </update>
+
+    <select id="getTemuSpuId"  resultMap="TemuOrderResult">
+        select ext_code,product_spu_id from temu_order o where mall_id = #{mallId}
+        AND date_format(o.parent_orderTime_str,'%Y%m%d') &gt;= date_format(#{beginTime},'%Y%m%d')
+        AND date_format(o.parent_orderTime_str,'%Y%m%d') &lt;= date_format(#{endTime},'%Y%m%d')
+        and ext_code != ''
+        group by ext_code,product_spu_id
+    </select>
+
+
+    <sql id="selectTemuOrderSkuCodeVo">
+        select id, ext_code, num, original_spec_name from temu_order_sku_code
+    </sql>
+
+    <select id="selectTemuOrderSkuCodeById" parameterType="Long" resultMap="TemuOrderSkuCodeResult">
+        <include refid="selectTemuOrderSkuCodeVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertTemuOrderSkuCode" parameterType="TemuOrderSkuCode" useGeneratedKeys="true" keyProperty="id">
+        insert into temu_order_sku_code
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="extCode != null">ext_code,</if>
+            <if test="num != null">num,</if>
+            <if test="originalSpecName != null">original_spec_name,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="extCode != null">#{extCode},</if>
+            <if test="num != null">#{num},</if>
+            <if test="originalSpecName != null">#{originalSpecName},</if>
+        </trim>
+    </insert>
+
+    <delete id="deleteTemuOrderSkuCodeById" parameterType="Long">
+        delete from temu_order_sku_code where id = #{id}
+    </delete>
+
+    <delete id="deleteTemuOrderSkuCodeByIds" parameterType="String">
+        delete from temu_order_sku_code where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+
+
+
+</mapper>

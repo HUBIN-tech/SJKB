@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.mes.MesPalletMapper">
+
+    <resultMap type="MesPallet" id="MesPalletResult">
+        <result property="id"    column="id"    />
+        <result property="skuCode"    column="sku_code"    />
+        <result property="factoryName"    column="factory_name"    />
+        <result property="embryoCost"    column="embryo_cost"    />
+        <result property="onePrintingCost"    column="one_printing_cost"    />
+        <result property="twoPrintingCost"    column="two_printing_cost"    />
+        <result property="img"    column="img"    />
+        <result property="color"    column="color"    />
+        <result property="fabricDatail"    column="fabric_datail"    />
+        <result property="component"    column="component"    />
+        <result property="type"    column="type"    />
+    </resultMap>
+
+    <resultMap type="MesPalletDetail" id="MesPalletDetailResult">
+        <result property="id"    column="id"    />
+        <result property="size"    column="size"    />
+        <result property="gramWeight"    column="gram_weight"    />
+        <result property="inventoryNum"    column="inventory_num"    />
+        <result property="mappingEncoding"    column="mapping_encoding"    />
+        <result property="palletId"    column="pallet_id"    />
+    </resultMap>
+
+    <resultMap type="MesPalletUpload" id="MesPalletUploadResult">
+        <result property="id"    column="id"    />
+        <result property="skuCode"    column="sku_code"    />
+        <result property="factoryName"    column="factory_name"    />
+        <result property="embryoCost"    column="embryo_cost"    />
+        <result property="onePrintingCost"    column="one_printing_cost"    />
+        <result property="twoPrintingCost"    column="two_printing_cost"    />
+        <result property="img"    column="img"    />
+        <result property="color"    column="color"    />
+        <result property="fabricDatail"    column="fabric_datail"    />
+        <result property="component"    column="component"    />
+        <result property="size"    column="size"    />
+        <result property="gramWeight"    column="gram_weight"    />
+        <result property="inventoryNum"    column="inventory_num"    />
+        <result property="mappingEncoding"    column="mapping_encoding"    />
+        <result property="type"    column="type"    />
+    </resultMap>
+
+    <sql id="selectMesPalletVo">
+        select m.id,m.type, m.sku_code, m.factory_name, m.embryo_cost, m.one_printing_cost, m.two_printing_cost, m.img, m.color, m.fabric_datail, m.component,
+               mpd.size,mpd.gram_weight,mpd.inventory_num,mpd.mapping_encoding
+        from mes_pallet m
+        inner join mes_pallet_detail mpd on m.id = mpd.pallet_id
+    </sql>
+
+    <select id="selectMesPalletDetailById" resultType="MesPalletDetail">
+        SELECT * FROM mes_pallet_detail WHERE pallet_id = #{palletId}
+    </select>
+
+    <select id="selectMesPalletList" parameterType="MesPallet" resultMap="MesPalletUploadResult">
+        <include refid="selectMesPalletVo"/>
+        <where>
+            <if test="skuCode != null  and skuCode != ''"> and sku_code = #{skuCode}</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="factoryName != null  and factoryName != ''"> and factory_name like concat('%', #{factoryName}, '%')</if>
+            <if test="embryoCost != null "> and embryo_cost = #{embryoCost}</if>
+            <if test="onePrintingCost != null "> and one_printing_cost = #{onePrintingCost}</if>
+            <if test="twoPrintingCost != null "> and two_printing_cost = #{twoPrintingCost}</if>
+            <if test="img != null  and img != ''"> and img = #{img}</if>
+            <if test="color != null  and color != ''"> and color = #{color}</if>
+            <if test="fabricDatail != null  and fabricDatail != ''"> and fabric_datail = #{fabricDatail}</if>
+            <if test="component != null  and component != ''"> and component = #{component}</if>
+        </where>
+    </select>
+
+    <select id="selectMesPalletById" parameterType="Long" resultMap="MesPalletResult">
+        select id, sku_code, factory_name, embryo_cost, one_printing_cost, two_printing_cost, img, color, fabric_datail, component from mes_pallet
+        where id = #{id}
+    </select>
+
+    <select id="getMesPallet" parameterType="MesPallet" resultMap="MesPalletResult">
+        select id, sku_code, factory_name, embryo_cost, one_printing_cost, two_printing_cost, img, color, fabric_datail, component from mes_pallet
+        <where>
+            <if test="skuCode != null  and skuCode != ''"> and sku_code = #{skuCode}</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="factoryName != null  and factoryName != ''"> and factory_name like concat('%', #{factoryName}, '%')</if>
+<!--            <if test="embryoCost != null "> and embryo_cost = #{embryoCost}</if>-->
+<!--            <if test="onePrintingCost != null "> and one_printing_cost = #{onePrintingCost}</if>-->
+<!--            <if test="twoPrintingCost != null "> and two_printing_cost = #{twoPrintingCost}</if>-->
+<!--            <if test="img != null  and img != ''"> and img = #{img}</if>-->
+            <if test="color != null  and color != ''"> and color = #{color}</if>
+            <if test="fabricDatail != null  and fabricDatail != ''"> and fabric_datail = #{fabricDatail}</if>
+            <if test="component != null  and component != ''"> and component = #{component}</if>
+        </where>
+    </select>
+
+    <select id="selectMesPalletUploadBySkuCode" resultMap="MesPalletUploadResult">
+        select sku_code, factory_name, embryo_cost, one_printing_cost, two_printing_cost, GROUP_CONCAT(distinct m.img) as img, GROUP_CONCAT(distinct m.color) as color, fabric_datail, component,
+        GROUP_CONCAT(mpd.size) as size,GROUP_CONCAT(mpd.inventory_num) as type,GROUP_CONCAT(mpd.mapping_encoding) as mapping_encoding,
+        GROUP_CONCAT(mpd.gram_weight) as gram_weight
+        from mes_pallet m
+        inner join mes_pallet_detail mpd on m.id = mpd.pallet_id
+        where m.sku_code = #{skuCode}
+        group by m.sku_code
+        order by color asc
+    </select>
+
+    <select id="selectMesPalletUploadBySkuCodeSize" resultMap="MesPalletUploadResult">
+        select sku_code, factory_name, embryo_cost, one_printing_cost, two_printing_cost, m.img, m.color, fabric_datail, component,
+               GROUP_CONCAT(mpd.size) as size,GROUP_CONCAT(mpd.inventory_num) as type,GROUP_CONCAT(mpd.mapping_encoding) as mapping_encoding,
+        GROUP_CONCAT(mpd.gram_weight) as gram_weight
+        from mes_pallet m
+            inner join mes_pallet_detail mpd on m.id = mpd.pallet_id
+        where m.sku_code = #{skuCode} and m.color = #{size}
+        group by m.sku_code,m.color
+    </select>
+
+    <select id="getIndex" parameterType="MesPallet" resultMap="MesPalletResult">
+        select m.id, m.sku_code, m.factory_name, m.embryo_cost, m.one_printing_cost, m.two_printing_cost, m.img,GROUP_CONCAT(distinct m.color) as color, m.fabric_datail, m.component,
+        GROUP_CONCAT(distinct mpd.size) as type
+        from mes_pallet m
+        inner join mes_pallet_detail mpd on m.id = mpd.pallet_id
+        <where>
+            <if test="skuCode != null  and skuCode != ''"> and sku_code = #{skuCode}</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="factoryName != null  and factoryName != ''"> and factory_name like concat('%', #{factoryName}, '%')</if>
+            <if test="embryoCost != null "> and embryo_cost = #{embryoCost}</if>
+            <if test="onePrintingCost != null "> and one_printing_cost = #{onePrintingCost}</if>
+            <if test="twoPrintingCost != null "> and two_printing_cost = #{twoPrintingCost}</if>
+            <if test="img != null  and img != ''"> and img = #{img}</if>
+            <if test="color != null  and color != ''"> and color = #{color}</if>
+            <if test="fabricDatail != null  and fabricDatail != ''"> and fabric_datail = #{fabricDatail}</if>
+            <if test="component != null  and component != ''"> and component = #{component}</if>
+        </where>
+        group by m.sku_code
+    </select>
+
+    <insert id="insertMesPallet" parameterType="MesPallet" useGeneratedKeys="true" keyProperty="id">
+        insert into mes_pallet
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="skuCode != null">sku_code,</if>
+            <if test="type != null">type,</if>
+            <if test="factoryName != null">factory_name,</if>
+            <if test="embryoCost != null">embryo_cost,</if>
+            <if test="onePrintingCost != null">one_printing_cost,</if>
+            <if test="twoPrintingCost != null">two_printing_cost,</if>
+            <if test="img != null">img,</if>
+            <if test="color != null">color,</if>
+            <if test="fabricDatail != null">fabric_datail,</if>
+            <if test="component != null">component,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="skuCode != null">#{skuCode},</if>
+            <if test="type != null">#{type},</if>
+            <if test="factoryName != null">#{factoryName},</if>
+            <if test="embryoCost != null">#{embryoCost},</if>
+            <if test="onePrintingCost != null">#{onePrintingCost},</if>
+            <if test="twoPrintingCost != null">#{twoPrintingCost},</if>
+            <if test="img != null">#{img},</if>
+            <if test="color != null">#{color},</if>
+            <if test="fabricDatail != null">#{fabricDatail},</if>
+            <if test="component != null">#{component},</if>
+        </trim>
+    </insert>
+
+    <insert id="addOrOpdateMesPallet" parameterType="MesPallet" useGeneratedKeys="true" keyProperty="id">
+        insert into mes_pallet
+        (type,sku_code,factory_name,embryo_cost,one_printing_cost,two_printing_cost,img,color,fabric_datail,component)
+        values(#{type},#{skuCode},#{factoryName},#{embryoCost},#{onePrintingCost},#{twoPrintingCost},#{img},#{color},#{fabricDatail},#{component})
+            ON DUPLICATE KEY UPDATE
+            factory_name = #{factoryName},img = #{img},fabric_datail = #{fabricDatail},component = #{component},type = #{type};
+    </insert>
+
+
+    <insert id="addOrOpdateMesPalletDetail" parameterType="MesPalletDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into mes_pallet_detail
+        (size,gram_weight,inventory_num,mapping_encoding,pallet_id)
+        values(#{size},#{gramWeight},#{inventoryNum},#{mappingEncoding},#{palletId})
+            ON DUPLICATE KEY UPDATE
+            gram_weight = #{gramWeight},inventory_num = #{inventoryNum},mapping_encoding = #{mappingEncoding};
+    </insert>
+
+    <update id="updateMesPallet" parameterType="MesPallet">
+        update mes_pallet
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="type != null">type = #{type},</if>
+            <if test="skuCode != null">sku_code = #{skuCode},</if>
+            <if test="factoryName != null">factory_name = #{factoryName},</if>
+            <if test="embryoCost != null">embryo_cost = #{embryoCost},</if>
+            <if test="onePrintingCost != null">one_printing_cost = #{onePrintingCost},</if>
+            <if test="twoPrintingCost != null">two_printing_cost = #{twoPrintingCost},</if>
+            <if test="img != null">img = #{img},</if>
+            <if test="color != null">color = #{color},</if>
+            <if test="fabricDatail != null">fabric_datail = #{fabricDatail},</if>
+            <if test="component != null">component = #{component},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMesPalletById" parameterType="Long">
+        delete from mes_pallet where id = #{id}
+    </delete>
+
+    <delete id="deleteMesPalletByIds" parameterType="String">
+        delete from mes_pallet where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

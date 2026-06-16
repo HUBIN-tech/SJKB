@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.mes.MesSysMapper">
+
+    <resultMap type="MesSys" id="MesSysResult">
+        <id     property="id"           column="id"            />
+        <result property="updateDate"   column="update_date"   />
+        <result property="userId"       column="user_id"       />
+        <result property="sysName"      column="sys_name"      />
+        <result property="val"          column="val"           />
+        <result property="mallId"       column="mall_id"       />
+        <result property="mallName"     column="mall_name"     />
+        <result property="mallStatus"   column="mall_status"   />
+        <result property="usUpdateDate" column="us_update_date"/>
+        <result property="usVal"        column="us_val"        />
+        <result property="kjUpdateDate" column="kj_update_date"/>
+        <result property="kjVal"        column="kj_val"        />
+        <result property="leader"       column="leader"        />
+        <result property="employee"     column="employee"      />
+        <result property="project"     column="project"      />
+        <result property="agentsellerUsUpdateDate" column="agentseller_us_update_date"/>
+        <result property="agentsellerUsVal"        column="agentseller_us_val"        />
+    </resultMap>
+
+    <sql id="selectMesSysVo">
+        select m.id,m.update_date, m.user_id, m.sys_name, m.mall_id, m.mall_name, m.mall_status,m.val,m.us_update_date,m.us_val,
+               m.kj_update_date,m.kj_val,m.agentseller_us_update_date,m.agentseller_us_val,m.leader,m.employee,m.project
+        from mes_sys m
+    </sql>
+
+    <update id="updateMesSysByMallId" parameterType="MesSys">
+        update mes_sys
+        <set>
+            <if test="updateDate != null and updateDate != ''">update_date = #{updateDate},</if>
+            <if test="userId != null and userId != ''">user_id = #{userId},</if>
+            <if test="mallId != null ">mall_id = #{mallId},</if>
+            <if test="mallName != null and mallName != ''">mall_name = #{mallName},</if>
+            <if test="mallStatus != null ">mall_status = #{mallStatus},</if>
+            <if test="val != null and val != ''">val = #{val},</if>
+            <if test="usUpdateDate != null ">us_update_date = #{usUpdateDate},</if>
+            <if test="usVal != null and usVal != ''">us_val = #{usVal},</if>
+            <if test="kjUpdateDate != null ">kj_update_date = #{kjUpdateDate},</if>
+            <if test="kjVal != null and kjVal != ''">kj_val = #{kjVal},</if>
+            <if test="leader != null and leader != '' ">leader = #{leader},</if>
+            <if test="employee != null and employee != ''">employee = #{employee},</if>
+            <if test="agentsellerUsUpdateDate != null ">agentseller_us_update_date = #{agentsellerUsUpdateDate},</if>
+            <if test="agentsellerUsVal != null and agentsellerUsVal != ''">agentseller_us_val = #{agentsellerUsVal},</if>
+        </set>
+        where mall_id = #{mallId}
+    </update>
+
+    <select id="selectMesSysList" parameterType="MesSys" resultMap="MesSysResult">
+        <include refid="selectMesSysVo"/>
+        <where>
+            <if test="sysName != null and sysName != ''">
+                AND sys_name like concat('%', #{sysName}, '%')
+            </if>
+            <if test="mallName != null and mallName != ''">
+                AND mall_name like concat('%', #{mallName}, '%')
+            </if>
+            <if test="leader != null and leader != ''">
+                AND leader = #{leader}
+            </if>
+        </where>
+        ${params.dataScope}
+        order by m.update_date desc,m.user_id
+    </select>
+
+    <select id="getMesSys"  resultMap="MesSysResult">
+        <include refid="selectMesSysVo"/>
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectMesSysByMallName"  resultMap="MesSysResult">
+        <include refid="selectMesSysVo"/>
+        WHERE mall_name = #{mallName}
+    </select>
+
+
+    <select id="getMesSysList"  resultMap="MesSysResult">
+        <include refid="selectMesSysVo"/>
+        WHERE id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+
+    <select id="selectLeader"  resultMap="MesSysResult">
+       select distinct leader from mes_sys
+       where leader is not null and leader != ""
+    </select>
+
+    <select id="selectEmployee"  resultMap="MesSysResult">
+        select distinct employee from mes_sys
+        where employee is not null and employee != "" and leader is not null and leader != ""
+        <if test="leader != null and leader != ''">
+            AND leader = #{leader}
+        </if>
+    </select>
+
+
+</mapper>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.temu.TemuSaleAnalysisMapper">
+
+    <resultMap type="TemuSaleAnalysis" id="TemuSaleAnalysisResult">
+        <result property="id"    column="id"    />
+        <result property="skcCode"    column="skc_code"    />
+        <result property="colorSize"    column="color_size"    />
+        <result property="daySale"    column="day_sale"    />
+        <result property="weekSale"    column="week_sale"    />
+        <result property="updateDate"    column="update_date"    />
+        <result property="SpuId"    column="sup_id"    />
+    </resultMap>
+
+    <sql id="selectTemuSaleAnalysisVo">
+        select id, skc_code, color_size, day_sale, week_sale, update_date,sup_id from temu_sale_analysis
+    </sql>
+
+    <select id="selectTemuSaleAnalysisList" parameterType="TemuSaleAnalysis" resultMap="TemuSaleAnalysisResult">
+        <include refid="selectTemuSaleAnalysisVo"/>
+        <where>
+            <if test="skcCode != null  and skcCode != ''"> and skc_code = #{skcCode}</if>
+            <if test="colorSize != null  and colorSize != ''"> and color_size = #{colorSize}</if>
+            <if test="daySale != null "> and day_sale = #{daySale}</if>
+            <if test="weekSale != null "> and week_sale = #{weekSale}</if>
+            <if test="updateDate != null "> and update_date = #{updateDate}</if>
+        </where>
+    </select>
+
+    <select id="selectTemuSaleAnalysisById" parameterType="Long" resultMap="TemuSaleAnalysisResult">
+        <include refid="selectTemuSaleAnalysisVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertTemuSaleAnalysis" parameterType="TemuSaleAnalysis" useGeneratedKeys="true" keyProperty="id">
+        insert into temu_sale_analysis
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="skcCode != null">skc_code,</if>
+            <if test="SpuId != null">sup_id,</if>
+            <if test="colorSize != null">color_size,</if>
+            <if test="daySale != null">day_sale,</if>
+            <if test="weekSale != null">week_sale,</if>
+            <if test="updateDate != null">update_date,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="skcCode != null">#{skcCode},</if>
+            <if test="SpuId != null">#{SpuId},</if>
+            <if test="colorSize != null">#{colorSize},</if>
+            <if test="daySale != null">#{daySale},</if>
+            <if test="weekSale != null">#{weekSale},</if>
+            <if test="updateDate != null">#{updateDate},</if>
+        </trim>
+        ON DUPLICATE KEY UPDATE <if test="daySale != null">day_sale = #{daySale},</if><if test="weekSale != null">week_sale = #{weekSale},</if>update_date = #{updateDate}
+    </insert>
+
+    <update id="updateTemuSaleAnalysis" parameterType="TemuSaleAnalysis">
+        update temu_sale_analysis
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="skcCode != null">skc_code = #{skcCode},</if>
+            <if test="colorSize != null">color_size = #{colorSize},</if>
+            <if test="daySale != null">day_sale = #{daySale},</if>
+            <if test="weekSale != null">week_sale = #{weekSale},</if>
+            <if test="updateDate != null">update_date = #{updateDate},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteTemuSaleAnalysisById" parameterType="Long">
+        delete from temu_sale_analysis where id = #{id}
+    </delete>
+
+    <delete id="deleteTemuSaleAnalysisByIds" parameterType="String">
+        delete from temu_sale_analysis where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.mes.TemuRefundMapper">
+
+    <resultMap type="TemuRefund" id="TemuRefundResult">
+        <result property="id"    column="id"    />
+        <result property="mallId"    column="mall_id"    />
+        <result property="mallName"    column="mall_name"    />
+        <result property="parentAfterSalesSn"    column="parent_after_sales_sn"    />
+        <result property="afterSalesTypeDesc"    column="after_sales_type_desc"    />
+        <result property="afterSalesTypeRemark"    column="after_sales_type_remark"    />
+        <result property="goodsSpec"    column="goods_spec"    />
+        <result property="productSkuId"    column="productSkuId"    />
+        <result property="productSkcId"    column="productSkcId"    />
+        <result property="productSpuId"    column="productSpuId"    />
+        <result property="afterSalesSn"    column="after_sales_sn"    />
+        <result property="afterSalesReasonDesc"    column="after_sales_reason_desc"    />
+        <result property="parentOrderSn"    column="parent_order_sn"    />
+        <result property="parentOrderShippingStatusDesc"    column="parentOrderShippingStatusDesc"    />
+        <result property="applicantScene"    column="applicant_scene"    />
+        <result property="beginTime"    column="begin_time"    />
+        <result property="finishTime"    column="finish_time"    />
+        <result property="buyerComment"    column="buyer_comment"    />
+        <result property="img1"    column="img1"    />
+        <result property="img2"    column="img2"    />
+        <result property="img3"    column="img3"    />
+    </resultMap>
+
+    <sql id="selectTemuRefundVo">
+        select id, mall_id, mall_name, parent_after_sales_sn, after_sales_type_desc, after_sales_type_remark, goods_spec, productSkuId, productSkcId, productSpuId, buyer_comment, after_sales_sn, after_sales_reason_desc, parent_order_sn, parentOrderShippingStatusDesc, applicant_scene, begin_time, finish_time,img1,img2,img3 from temu_refund
+    </sql>
+
+    <select id="selectTemuRefundList" parameterType="TemuRefund" resultMap="TemuRefundResult">
+        <include refid="selectTemuRefundVo"/>
+        <where>
+            <if test="mallId != null "> and mall_id = #{mallId}</if>
+<!--            <if test="mallName != null  and mallName != ''"> and mall_name like concat('%', #{mallName}, '%')</if>-->
+            <if test="mallName != null  and mallName != ''"> and mall_name = #{mallName}</if>
+            <if test="parentAfterSalesSn != null  and parentAfterSalesSn != ''"> and parent_after_sales_sn = #{parentAfterSalesSn}</if>
+            <if test="afterSalesTypeDesc != null  and afterSalesTypeDesc != ''"> and after_sales_type_desc = #{afterSalesTypeDesc}</if>
+            <if test="afterSalesTypeRemark != null  and afterSalesTypeRemark != ''"> and after_sales_type_remark = #{afterSalesTypeRemark}</if>
+            <if test="goodsSpec != null  and goodsSpec != ''"> and goods_spec = #{goodsSpec}</if>
+            <if test="productSkuId != null "> and productSkuId = #{productSkuId}</if>
+            <if test="productSkcId != null "> and productSkcId = #{productSkcId}</if>
+            <if test="productSpuId != null "> and productSpuId = #{productSpuId}</if>
+            <if test="afterSalesSn != null  and afterSalesSn != ''"> and after_sales_sn = #{afterSalesSn}</if>
+            <if test="afterSalesReasonDesc != null  and afterSalesReasonDesc != ''"> and after_sales_reason_desc = #{afterSalesReasonDesc}</if>
+            <if test="parentOrderSn != null  and parentOrderSn != ''"> and parent_order_sn = #{parentOrderSn}</if>
+            <if test="parentOrderShippingStatusDesc != null  and parentOrderShippingStatusDesc != ''"> and parentOrderShippingStatusDesc = #{parentOrderShippingStatusDesc}</if>
+            <if test="applicantScene != null  and applicantScene != ''"> and applicant_scene = #{applicantScene}</if>
+            <if test="beginTime != null  and beginTime != ''"> and begin_time = #{beginTime}</if>
+            <if test="finishTime != null  and finishTime != ''"> and finish_time = #{finishTime}</if>
+        </where>
+    </select>
+
+    <select id="selectTemuRefundById" parameterType="Long" resultMap="TemuRefundResult">
+        <include refid="selectTemuRefundVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertTemuRefund" parameterType="TemuRefund">
+        insert into temu_refund
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="mallId != null">mall_id,</if>
+            <if test="mallName != null">mall_name,</if>
+            <if test="parentAfterSalesSn != null">parent_after_sales_sn,</if>
+            <if test="afterSalesTypeDesc != null">after_sales_type_desc,</if>
+            <if test="afterSalesTypeRemark != null">after_sales_type_remark,</if>
+            <if test="goodsSpec != null">goods_spec,</if>
+            <if test="productSkuId != null">productSkuId,</if>
+            <if test="productSkcId != null">productSkcId,</if>
+            <if test="productSpuId != null">productSpuId,</if>
+            <if test="afterSalesSn != null">after_sales_sn,</if>
+            <if test="afterSalesReasonDesc != null">after_sales_reason_desc,</if>
+            <if test="parentOrderSn != null">parent_order_sn,</if>
+            <if test="parentOrderShippingStatusDesc != null">parentOrderShippingStatusDesc,</if>
+            <if test="applicantScene != null">applicant_scene,</if>
+            <if test="beginTime != null">begin_time,</if>
+            <if test="finishTime != null">finish_time,</if>
+            <if test="buyerComment != null">buyer_comment,</if>
+            <if test="img1 != null">img1,</if>
+            <if test="img2 != null">img2,</if>
+            <if test="img3 != null">img3,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="mallId != null">#{mallId},</if>
+            <if test="mallName != null">#{mallName},</if>
+            <if test="parentAfterSalesSn != null">#{parentAfterSalesSn},</if>
+            <if test="afterSalesTypeDesc != null">#{afterSalesTypeDesc},</if>
+            <if test="afterSalesTypeRemark != null">#{afterSalesTypeRemark},</if>
+            <if test="goodsSpec != null">#{goodsSpec},</if>
+            <if test="productSkuId != null">#{productSkuId},</if>
+            <if test="productSkcId != null">#{productSkcId},</if>
+            <if test="productSpuId != null">#{productSpuId},</if>
+            <if test="afterSalesSn != null">#{afterSalesSn},</if>
+            <if test="afterSalesReasonDesc != null">#{afterSalesReasonDesc},</if>
+            <if test="parentOrderSn != null">#{parentOrderSn},</if>
+            <if test="parentOrderShippingStatusDesc != null">#{parentOrderShippingStatusDesc},</if>
+            <if test="applicantScene != null">#{applicantScene},</if>
+            <if test="beginTime != null">#{beginTime},</if>
+            <if test="finishTime != null">#{finishTime},</if>
+            <if test="buyerComment != null">#{buyerComment},</if>
+            <if test="img1 != null">#{img1},</if>
+            <if test="img2 != null">#{img2},</if>
+            <if test="img3 != null">#{img3},</if>
+        </trim>
+        ON DUPLICATE KEY UPDATE mall_id = #{mallId},img1 = #{img1},img2 = #{img2},img3 = #{img3},productSkuId = #{productSkuId},productSkcId = #{productSkcId},productSpuId = #{productSpuId};
+    </insert>
+
+    <update id="updateTemuRefund" parameterType="TemuRefund">
+        update temu_refund
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="mallId != null">mall_id = #{mallId},</if>
+            <if test="mallName != null">mall_name = #{mallName},</if>
+            <if test="parentAfterSalesSn != null">parent_after_sales_sn = #{parentAfterSalesSn},</if>
+            <if test="afterSalesTypeDesc != null">after_sales_type_desc = #{afterSalesTypeDesc},</if>
+            <if test="afterSalesTypeRemark != null">after_sales_type_remark = #{afterSalesTypeRemark},</if>
+            <if test="goodsSpec != null">goods_spec = #{goodsSpec},</if>
+            <if test="productSkuId != null">productSkuId = #{productSkuId},</if>
+            <if test="productSkcId != null">productSkcId = #{productSkcId},</if>
+            <if test="productSpuId != null">productSpuId = #{productSpuId},</if>
+            <if test="afterSalesSn != null">after_sales_sn = #{afterSalesSn},</if>
+            <if test="afterSalesReasonDesc != null">after_sales_reason_desc = #{afterSalesReasonDesc},</if>
+            <if test="parentOrderSn != null">parent_order_sn = #{parentOrderSn},</if>
+            <if test="parentOrderShippingStatusDesc != null">parentOrderShippingStatusDesc = #{parentOrderShippingStatusDesc},</if>
+            <if test="applicantScene != null">applicant_scene = #{applicantScene},</if>
+            <if test="beginTime != null">begin_time = #{beginTime},</if>
+            <if test="finishTime != null">finish_time = #{finishTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteTemuRefundById" parameterType="Long">
+        delete from temu_refund where id = #{id}
+    </delete>
+
+    <delete id="deleteTemuRefundByIds" parameterType="String">
+        delete from temu_refund where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

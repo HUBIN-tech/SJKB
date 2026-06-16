@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.mes.TemuMapper">
+    <resultMap type="TemuSale" id="TemuSaleResult">
+        <id     property="id"             column="id"               />
+        <result property="updateDate"           column="update_date"             />
+        <result property="status"            column="status"              />
+        <result property="mallId"           column="mall_id"              />
+        <result property="mallName"          column="mall_name"            />
+        <result property="productSkcId"  column="product_skc_id"   />
+        <result property="productId"  column="product_id"   />
+        <result property="skcExtCode"             column="skc_ext_code"                />
+    </resultMap>
+
+    <resultMap type="TemuSaleDetail" id="TemuSaleDetailResult">
+        <id     property="id"             column="id"               />
+        <result property="temuSaleId"           column="temu_sale_id"             />
+        <result property="className"            column="class_name"              />
+        <result property="productSkuId"           column="product_sku_id"             />
+        <result property="skuExtCode"          column="sku_ext_code"            />
+        <result property="todaySaleVolume"  column="today_sale_volume"   />
+        <result property="lastSevenDaysSaleVolume"  column="last_seven_days_sale_volume"   />
+        <result property="lastThirtyDaysSaleVolume"             column="last_thirty_days_sale_volume"                />
+        <result property="waitDeliveryInventoryNum"             column="wait_delivery_inventory_num"                />
+        <result property="wareHouseInventoryNum"             column="ware_house_inventory_num"                />
+        <result property="waitReceiveNum"             column="wait_receive_num"                />
+    </resultMap>
+
+
+    <insert id="saveTemuSale" parameterType="TemuSale" useGeneratedKeys="true" keyProperty="id">
+        insert into temu_sale(
+        <if test="id != null and id != 0">id,</if>
+        <if test="mallId != null and mallId != ''">mall_id,</if>
+        <if test="updateDate != null and updateDate != ''">update_date,</if>
+        <if test="status != null">status,</if>
+        <if test="mallName != null and mallName != ''">mall_name,</if>
+        <if test="productSkcId != null and productSkcId != '' ">product_skc_id,</if>
+        <if test="productId != null and productId != '' ">product_id,</if>
+        <if test="skcExtCode != null and skcExtCode != ''">skc_ext_code</if>
+        )values(
+        <if test="id != null and id != 0">#{id},</if>
+        <if test="mallId != null and mallId != ''">#{mallId},</if>
+        <if test="updateDate != null and updateDate != ''">#{updateDate},</if>
+        <if test="status != null">#{status},</if>
+        <if test="mallName != null and mallName != ''">#{mallName},</if>
+        <if test="productSkcId != null and productSkcId != '' ">#{productSkcId},</if>
+        <if test="productId != null and productId != '' ">#{productId},</if>
+        <if test="skcExtCode != null and skcExtCode != ''">#{skcExtCode}</if>
+        )
+    </insert>
+
+
+    <insert id="saveTemuSpuImg" parameterType="TemuSpuImg" useGeneratedKeys="true" keyProperty="id">
+        insert into temu_spu_img(
+        <if test="id != null and id != 0">id,</if>
+        <if test="sysName != null and sysName != ''">sys_name,</if>
+        <if test="mallName != null and mallName != ''">mall_name,</if>
+        <if test="previewImgUrl != null">previewImgUrl,</if>
+        <if test="spu != null and spu != ''">spu</if>
+        )values(
+        <if test="id != null and id != 0">#{id},</if>
+        <if test="sysName != null and sysName != ''">#{sysName},</if>
+        <if test="mallName != null and mallName != ''">#{mallName},</if>
+        <if test="previewImgUrl != null">#{previewImgUrl},</if>
+        <if test="spu != null and spu != ''">#{spu}</if>
+        )
+    </insert>
+
+    <update id="updateTemuSaleById" parameterType="TemuSale">
+        update temu_sale
+        <set>
+            <if test="mallId != null and mallId != ''">mall_id = #{mallId},</if>
+            <if test="mallName != null and mallName != ''">mall_name = #{mallName},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="productSkcId != null and productSkcId != ''">product_skc_id = #{productSkcId},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="skcExtCode != null">skc_ext_code = #{skcExtCode},</if>
+            update_date = #{updateDate}
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        update temu_sale
+        set status = #{status}
+        where status = #{upStatus} and mall_id = #{mallId}
+    </update>
+
+
+    <sql id="selectTemuVo">
+        select ts.id, ts.update_date, ts.status, ts.mall_id, ts.mall_name, ts.product_skc_id, ts.product_id,
+               ts.skc_ext_code
+        from temu_sale ts
+    </sql>
+
+    <select id="getTemuBySkc" parameterType="TemuSale" resultMap="TemuSaleResult">
+        <include refid="selectTemuVo"/>
+        WHERE ts.product_skc_id = #{productSkcId} and ts.mall_id = #{mallId}
+    </select>
+
+    <resultMap type="TemuSpuImg" id="TemuSpuImgResult">
+        <id     property="id"             column="id"               />
+        <result property="sysName"           column="sys_name"             />
+        <result property="mallName"            column="mall_name"              />
+        <result property="previewImgUrl"           column="previewImgUrl"              />
+        <result property="spu"          column="spu"            />
+    </resultMap>
+
+    <select id="getTemuSpuImg" parameterType="TemuSpuImg" resultMap="TemuSpuImgResult">
+       select * from temu_spu_img tsi
+        WHERE tsi.mall_name = #{mallName}
+    </select>
+
+    <select id="getTemuSaleDetailByClassName" parameterType="TemuSaleDetail" resultMap="TemuSaleDetailResult">
+        select *
+        from temu_sale_detail tsd where temu_sale_id = #{id} and class_name = #{className}
+    </select>
+
+    <insert id="saveTemuSaleDetail" parameterType="TemuSaleDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into temu_sale_detail (
+            <if test="id != null and id != 0">id,</if>
+            <if test="temuSaleId != null and temuSaleId != ''">temu_sale_id,</if>
+            <if test="className != null and className != ''">class_name,</if>
+            <if test="productSkuId != null and productSkuId != '' ">product_sku_id,</if>
+            <if test="skuExtCode != null and skuExtCode != ''">sku_ext_code,</if>
+            <if test="todaySaleVolume != null  ">today_sale_volume,</if>
+            <if test="lastSevenDaysSaleVolume != null  ">last_seven_days_sale_volume,</if>
+            <if test="lastThirtyDaysSaleVolume != null ">last_thirty_days_sale_volume,</if>
+            <if test="waitDeliveryInventoryNum != null  ">wait_delivery_inventory_num,</if>
+            <if test="waitReceiveNum != null  ">wait_receive_num,</if>
+            <if test="wareHouseInventoryNum != null ">ware_house_inventory_num</if>
+        )values(
+            <if test="id != null and id != 0">#{id},</if>
+            <if test="temuSaleId != null and temuSaleId != ''">#{temuSaleId},</if>
+            <if test="className != null and className != ''">#{className},</if>
+            <if test="productSkuId != null and productSkuId != '' ">#{productSkuId},</if>
+            <if test="skuExtCode != null and skuExtCode != ''">#{skuExtCode},</if>
+            <if test="todaySaleVolume != null  ">#{todaySaleVolume},</if>
+            <if test="lastSevenDaysSaleVolume != null  ">#{lastSevenDaysSaleVolume},</if>
+            <if test="lastThirtyDaysSaleVolume != null ">#{lastThirtyDaysSaleVolume},</if>
+            <if test="waitDeliveryInventoryNum != null  ">#{waitDeliveryInventoryNum},</if>
+            <if test="waitReceiveNum != null  ">#{waitReceiveNum},</if>
+            <if test="wareHouseInventoryNum != null ">#{wareHouseInventoryNum}</if>
+        )
+
+    </insert>
+
+    <update id="updateTemuSaleDetail" parameterType="TemuSaleDetail">
+        update temu_sale_detail
+        <set>
+            <if test="temuSaleId != null and temuSaleId != ''">temu_sale_id = #{temuSaleId},</if>
+            <if test="className != null and className != ''">class_name = #{className},</if>
+            <if test="productSkuId != null and productSkuId != ''">product_sku_id = #{productSkuId},</if>
+            <if test="skuExtCode != null and skuExtCode != ''">sku_ext_code = #{skuExtCode},</if>
+            <if test="todaySaleVolume != null">today_sale_volume = #{todaySaleVolume},</if>
+            <if test="lastSevenDaysSaleVolume != null">last_seven_days_sale_volume = #{lastSevenDaysSaleVolume},</if>
+            <if test="lastThirtyDaysSaleVolume != null">last_thirty_days_sale_volume = #{lastThirtyDaysSaleVolume},</if>
+            <if test="waitDeliveryInventoryNum != null">wait_delivery_inventory_num = #{waitDeliveryInventoryNum},</if>
+            <if test="waitReceiveNum != null  ">wait_receive_num = #{waitReceiveNum},</if>
+            <if test="wareHouseInventoryNum != null">ware_house_inventory_num = #{wareHouseInventoryNum}</if>
+        </set>
+        where id = #{id}
+    </update>
+
+</mapper>

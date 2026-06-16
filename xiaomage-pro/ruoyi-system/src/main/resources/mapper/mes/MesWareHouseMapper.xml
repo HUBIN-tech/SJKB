@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.mes.MesWareHouseMapper">
+
+    <resultMap type="MesWareHouse" id="MesWareHouseResult">
+        <result property="id"    column="id"    />
+        <result property="packCode"    column="pack_code"    />
+        <result property="houseProject"    column="house_project"    />
+        <result property="skc"    column="skc"    />
+        <result property="productCode"    column="product_code"    />
+        <result property="color"    column="color"    />
+        <result property="productType"    column="product_type"    />
+        <result property="num"    column="num"    />
+        <result property="addNum"    column="add_num"    />
+        <result property="outNum"    column="out_num"    />
+        <result property="houseName"    column="house_name"    />
+        <result property="locationName"    column="location_name"    />
+        <result property="locationCode"    column="location_code"    />
+        <result property="size"    column="size"    />
+        <result property="ifGet"    column="if_get"    />
+    </resultMap>
+
+    <sql id="selectMesWareHouseVo">
+        select id, pack_code, house_project, skc, product_code, color, product_type, num, add_num, out_num, house_name, location_name, location_code, size, if_get from mes_ware_house
+    </sql>
+
+    <select id="selectMesWareHouseList" parameterType="MesWareHouse" resultMap="MesWareHouseResult">
+        <include refid="selectMesWareHouseVo"/>
+        <where>
+            <if test="packCode != null  and packCode != ''"> and pack_code = #{packCode}</if>
+            <if test="houseProject != null  and houseProject != ''"> and house_project = #{houseProject}</if>
+            <if test="skc != null  and skc != ''"> and skc = #{skc}</if>
+            <if test="productCode != null  and productCode != ''"> and product_code = #{productCode}</if>
+            <if test="color != null  and color != ''"> and color = #{color}</if>
+            <if test="productType != null  and productType != ''"> and product_type = #{productType}</if>
+            <if test="num != null "> and num = #{num}</if>
+            <if test="addNum != null "> and add_num = #{addNum}</if>
+            <if test="outNum != null "> and out_num = #{outNum}</if>
+            <if test="houseName != null  and houseName != ''"> and house_name like concat('%', #{houseName}, '%')</if>
+            <if test="locationName != null  and locationName != ''"> and location_name like concat('%', #{locationName}, '%')</if>
+            <if test="locationCode != null  and locationCode != ''"> and location_code = #{locationCode}</if>
+            <if test="size != null  and size != ''"> and size = #{size}</if>
+            <if test="ifGet != null "> and if_get = #{ifGet}</if>
+        </where>
+    </select>
+
+    <select id="selectMesWareHouseById" parameterType="Long" resultMap="MesWareHouseResult">
+        <include refid="selectMesWareHouseVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertMesWareHouse" parameterType="MesWareHouse">
+        insert into mes_ware_house
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="packCode != null">pack_code,</if>
+            <if test="houseProject != null">house_project,</if>
+            <if test="skc != null">skc,</if>
+            <if test="productCode != null">product_code,</if>
+            <if test="color != null">color,</if>
+            <if test="productType != null">product_type,</if>
+            <if test="num != null">num,</if>
+            <if test="addNum != null">add_num,</if>
+            <if test="outNum != null">out_num,</if>
+            <if test="houseName != null">house_name,</if>
+            <if test="locationName != null">location_name,</if>
+            <if test="locationCode != null">location_code,</if>
+            <if test="size != null">size,</if>
+            <if test="ifGet != null">if_get,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="packCode != null">#{packCode},</if>
+            <if test="houseProject != null">#{houseProject},</if>
+            <if test="skc != null">#{skc},</if>
+            <if test="productCode != null">#{productCode},</if>
+            <if test="color != null">#{color},</if>
+            <if test="productType != null">#{productType},</if>
+            <if test="num != null">#{num},</if>
+            <if test="addNum != null">#{addNum},</if>
+            <if test="outNum != null">#{outNum},</if>
+            <if test="houseName != null">#{houseName},</if>
+            <if test="locationName != null">#{locationName},</if>
+            <if test="locationCode != null">#{locationCode},</if>
+            <if test="size != null">#{size},</if>
+            <if test="ifGet != null">#{ifGet},</if>
+        </trim>
+    </insert>
+
+    <update id="updateMesWareHouse" parameterType="MesWareHouse">
+        update mes_ware_house
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="packCode != null">pack_code = #{packCode},</if>
+            <if test="houseProject != null">house_project = #{houseProject},</if>
+            <if test="skc != null">skc = #{skc},</if>
+            <if test="productCode != null">product_code = #{productCode},</if>
+            <if test="color != null">color = #{color},</if>
+            <if test="productType != null">product_type = #{productType},</if>
+            <if test="num != null">num = #{num},</if>
+            <if test="addNum != null">add_num = #{addNum},</if>
+            <if test="outNum != null">out_num = #{outNum},</if>
+            <if test="houseName != null">house_name = #{houseName},</if>
+            <if test="locationName != null">location_name = #{locationName},</if>
+            <if test="locationCode != null">location_code = #{locationCode},</if>
+            <if test="size != null">size = #{size},</if>
+            <if test="ifGet != null">if_get = #{ifGet},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMesWareHouseById" parameterType="Long">
+        delete from mes_ware_house where id = #{id}
+    </delete>
+
+    <delete id="deleteMesWareHouseByIds" parameterType="String">
+        delete from mes_ware_house where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <resultMap type="MesWareHouseLog" id="MesWareHouseLogResult">
+        <result property="id"    column="id"    />
+        <result property="packCode"    column="pack_code"    />
+        <result property="userName"    column="user_name"    />
+        <result property="status"    column="status"    />
+        <result property="num"    column="num"    />
+        <result property="beforeNum"    column="before_num"    />
+        <result property="updateDate"    column="update_date"    />
+        <result property="houseProject"    column="house_project"    />
+        <result property="wareHouseId"    column="ware_house_id"    />
+    </resultMap>
+
+    <sql id="selectMesWareHouseLogVo">
+        select id, pack_code, user_name, (case when status = 0 then '盘点' when status = 1 then '入库' when status = 2 then '出库' else '添加数据' END) AS status,
+               num, before_num, update_date, house_project, ware_house_id from mes_ware_house_log
+    </sql>
+
+    <select id="selectMesWareHouseLogList" parameterType="MesWareHouseLog" resultMap="MesWareHouseLogResult">
+        <include refid="selectMesWareHouseLogVo"/>
+        <where>
+            <if test="packCode != null  and packCode != ''"> and pack_code = #{packCode}</if>
+            <if test="userName != null  and userName != ''"> and user_name like concat('%', #{userName}, '%')</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="num != null "> and num = #{num}</if>
+            <if test="beforeNum != null "> and before_num = #{beforeNum}</if>
+            <if test="updateDate != null "> and DATE(update_date) = DATE(#{updateDate})  </if>
+            <if test="houseProject != null  and houseProject != ''"> and house_project = #{houseProject}</if>
+            <if test="wareHouseId != null "> and ware_house_id = #{wareHouseId}</if>
+        </where>
+    </select>
+
+    <insert id="insertMesWareHouseLog" parameterType="MesWareHouseLog">
+        insert into mes_ware_house_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="packCode != null">pack_code,</if>
+            <if test="userName != null">user_name,</if>
+            <if test="status != null">status,</if>
+            <if test="num != null">num,</if>
+            <if test="beforeNum != null">before_num,</if>
+            <if test="updateDate != null">update_date,</if>
+            <if test="houseProject != null">house_project,</if>
+            <if test="wareHouseId != null">ware_house_id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="packCode != null">#{packCode},</if>
+            <if test="userName != null">#{userName},</if>
+            <if test="status != null">#{status},</if>
+            <if test="num != null">#{num},</if>
+            <if test="beforeNum != null">#{beforeNum},</if>
+            <if test="updateDate != null">#{updateDate},</if>
+            <if test="houseProject != null">#{houseProject},</if>
+            <if test="wareHouseId != null">#{wareHouseId},</if>
+        </trim>
+    </insert>
+
+
+</mapper>

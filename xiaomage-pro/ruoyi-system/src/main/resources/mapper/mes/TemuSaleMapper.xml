@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.mes.TemuSaleMapper">
+
+    <resultMap type="TemuSaleResult" id="TemuSaleResultResult">
+        <id     property="id"           column="id"            />
+        <result property="mallName"     column="mall_name"     />
+        <result property="updateDate"       column="update_date"       />
+        <result property="productSkcId"     column="product_skc_id"     />
+        <result property="productId"       column="product_id"       />
+        <result property="skcExtCode"       column="skc_ext_code"       />
+        <result property="className"     column="class_name"     />
+        <result property="productSkuId"       column="product_sku_id"       />
+        <result property="skuExtCode"     column="sku_ext_code"     />
+        <result property="todaySaleVolume"       column="today_sale_volume"       />
+        <result property="lastSevenDaysSaleVolume"     column="last_seven_days_sale_volume"     />
+        <result property="lastThirtyDaysSaleVolume"       column="last_thirty_days_sale_volume"       />
+        <result property="waitDeliveryInventoryNum"     column="wait_delivery_inventory_num"     />
+        <result property="wareHouseInventoryNum"       column="ware_house_inventory_num"       />
+        <result property="waitReceiveNum"       column="wait_receive_num"       />
+    </resultMap>
+
+    <sql id="selectTemuSaleResultVo">
+        SELECT ts.mall_name,ts.update_date,ts.product_skc_id,
+                ts.product_id,ts.skc_ext_code,tsd.class_name,
+                tsd.product_sku_id,tsd.sku_ext_code,tsd.today_sale_volume,
+                tsd.last_seven_days_sale_volume,tsd.last_thirty_days_sale_volume,
+                tsd.wait_delivery_inventory_num,tsd.ware_house_inventory_num,
+                tsd.wait_receive_num
+        FROM temu_sale ts
+        inner JOIN temu_sale_detail tsd on ts.id = tsd.temu_sale_id
+    </sql>
+
+
+    <select id="getTemuSales" parameterType="TemuSale" resultMap="TemuSaleResultResult">
+        <include refid="selectTemuSaleResultVo"/>
+        <where>
+            <if test="mallName != null and mallName != ''">
+                AND tspn.mall_name like lower(concat('%', #{mallName}, '%'))
+            </if>
+<!--            <if test="orderPayIncrRate != null and orderPayIncrRate != ''">-->
+<!--                AND s.sys_name =#{orderPayIncrRate}-->
+<!--            </if>-->
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                AND date_format(update_date,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                AND date_format(update_date,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+        </where>
+        order by mall_name,update_date desc
+    </select>
+
+
+
+</mapper>

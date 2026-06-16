@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.mes.TemuSpuPushNumMapper">
+
+    <resultMap type="TemuSpuPushNum" id="TemuSpuPushNumResult">
+        <id     property="id"           column="id"            />
+        <result property="mallId"       column="mall_id"       />
+        <result property="mallName"     column="mall_name"     />
+        <result property="totalNum"       column="total_num"       />
+        <result property="publishNum"     column="publish_num"     />
+        <result property="addDate"       column="add_date"       />
+        <result property="adSpend"       column="ad_spend"       />
+        <result property="orderPayAmtAll"     column="order_pay_amt_all"     />
+        <result property="goodsNum"       column="goods_num"       />
+        <result property="clkCntAll"     column="clk_cnt_all"     />
+        <result property="imprCntAll"       column="impr_cnt_all"       />
+        <result property="transactionCost"     column="transaction_cost"     />
+        <result property="transactionCostIncrRate"       column="transaction_cost_incr_rate"       />
+        <result property="adSpendIncrRate"     column="ad_spend_incr_rate"     />
+        <result property="orderPayIncrRate"       column="order_pay_incr_rate"       />
+        <result property="allOrderPayAmtAll"       column="all_order_pay_amt_all"       />
+        <result property="allOrderPayIncrRate"     column="all_order_pay_incr_rate"     />
+        <result property="allGoodsNum"       column="all_goods_num"       />
+        <result property="allClkCntAll"     column="all_clk_cnt_all"     />
+        <result property="allImprCntAll"       column="all_impr_cnt_all"       />
+        <result property="orderNumPrice"       column="order_num_price"       />
+        <result property="cost"       column="cost"       />
+    </resultMap>
+
+    <insert id="saveOrUpdateTemuSpuPushNum" parameterType="TemuSpuPushNum" useGeneratedKeys="true" keyProperty="id">
+        insert into temu_spu_push_num
+        (mall_id,mall_name,total_num,publish_num,add_date)
+        values(#{mallId},#{mallName},#{totalNum},#{publishNum},#{addDate})
+            ON DUPLICATE KEY UPDATE total_num = #{totalNum},publish_num = #{publishNum};
+    </insert>
+
+    <sql id="selectTemuSpuPushNumVo">
+        select tspn.id,tspn.mall_id, tspn.mall_name, tspn.total_num, tspn.publish_num,
+               tspn.add_date,tspn.ad_spend,tspn.order_pay_amt_all,tspn.goods_num,tspn.clk_cnt_all,
+               tspn.impr_cnt_all,tspn.transaction_cost,tspn.transaction_cost_incr_rate,
+               tspn.ad_spend_incr_rate,tspn.order_pay_incr_rate,tspn.all_order_pay_amt_all,
+               tspn.all_goods_num,tspn.all_clk_cnt_all,tspn.all_impr_cnt_all,tspn.all_order_pay_incr_rate,
+               tspn.order_num_price
+        from temu_spu_push_num tspn
+        inner join mes_sys s on tspn.mall_id = s.mall_id
+    </sql>
+
+    <select id="exportNoPeople" parameterType="TemuSpuPushNum">
+        select sys_name as sysName,s.mall_name as mallName,s.mall_id as mallId,leader,employee,(CASE WHEN m.total_num is NOT null then '是' else '否' END) ifAdd,
+        (CASE WHEN m.transaction_cost is NOT null then '是' else '否' END) as IfPoster
+        from mes_sys s
+        left join temu_spu_push_num m on s.mall_id = m.mall_id
+        <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+            AND date_format(m.add_date,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+        </if>
+        <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+            AND date_format(m.add_date,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+        </if>
+        <where>
+            s.leader is not null and s.leader != ''  and m.transaction_cost is null
+            <if test="mallName != null and mallName != ''">
+                AND s.mall_name like lower(concat('%', #{mallName}, '%'))
+            </if>
+            <if test="orderPayIncrRate != null and orderPayIncrRate != ''">
+                AND s.sys_name like lower(concat('%', #{orderPayIncrRate}, '%'))
+            </if>
+            <if test="adSpendIncrRate != null and adSpendIncrRate != ''">
+                AND s.leader = #{adSpendIncrRate}
+            </if>
+        </where>
+        order by leader,s.employee
+    </select>
+
+    <select id="exportData" parameterType="TemuSpuPushNum">
+        SELECT s.project as project,sys_name as sysName,s.employee,s.mall_name as mallName,s.leader,total_num as totalNum,publish_num as publishNum
+        ,all_goods_num as allGoodsNum,all_order_pay_amt_all as allOrderPayAmtAll,ad_spend as adSpend
+        from temu_spu_push_num t
+        inner join mes_sys s on t.mall_id = s.mall_id
+        <where>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                AND date_format(add_date,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                AND date_format(add_date,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+            <if test="mallName != null and mallName != ''">
+                AND s.mall_name like lower(concat('%', #{mallName}, '%'))
+            </if>
+            <if test="orderPayIncrRate != null and orderPayIncrRate != ''">
+                AND s.sys_name like lower(concat('%', #{orderPayIncrRate}, '%'))
+            </if>
+            <if test="allOrderPayIncrRate != null and allOrderPayIncrRate != ''">
+                AND s.project like lower(concat('%', #{orderPayIncrRate}, '%'))
+            </if>
+            <if test="adSpendIncrRate != null and adSpendIncrRate != ''">
+                AND s.leader = #{adSpendIncrRate}
+            </if>
+        </where>
+        order by s.project,sys_name,s.employee
+    </select>
+
+
+    <select id="list" parameterType="TemuSpuPushNum" resultMap="TemuSpuPushNumResult">
+        select tspn.id,tspn.mall_id, tspn.mall_name, tspn.total_num, tspn.publish_num,
+        tspn.add_date,tspn.ad_spend,tspn.order_pay_amt_all,tspn.goods_num,tspn.clk_cnt_all,
+        tspn.impr_cnt_all,tspn.transaction_cost,tspn.transaction_cost_incr_rate,
+        tspn.ad_spend_incr_rate,tspn.order_pay_incr_rate,tspn.all_order_pay_amt_all,
+        tspn.all_goods_num,tspn.all_clk_cnt_all,tspn.all_impr_cnt_all,tspn.all_order_pay_incr_rate,
+        tspn.order_num_price
+        from (select * from temu_spu_push_num order by add_date,mall_name ) tspn
+        inner join mes_sys s on tspn.mall_id = s.mall_id
+        <where>
+            <if test="mallName != null and mallName != ''">
+                AND tspn.mall_name like lower(concat('%', #{mallName}, '%'))
+            </if>
+            <if test="orderPayIncrRate != null and orderPayIncrRate != ''">
+                AND s.sys_name like lower(concat('%', #{orderPayIncrRate}, '%'))
+            </if>
+            <if test="allOrderPayIncrRate != null and allOrderPayIncrRate != ''">
+                AND s.project like lower(concat('%', #{orderPayIncrRate}, '%'))
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                AND date_format(add_date,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                AND date_format(add_date,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+            <if test="adSpendIncrRate != null and adSpendIncrRate != ''">
+                AND s.leader = #{adSpendIncrRate}
+            </if>
+        </where>
+
+    </select>
+
+    <select id="promotionList" parameterType="TemuSpuPushNum" resultMap="TemuSpuPushNumResult">
+        select tspn.id,tspn.mall_id, tspn.mall_name, sum(tspn.total_num) as total_num, sum(tspn.publish_num) as publish_num,
+        tspn.add_date,sum(tspn.ad_spend) as ad_spend,sum(tspn.order_pay_amt_all) as order_pay_amt_all,sum(tspn.goods_num) as goods_num,
+        sum(tspn.clk_cnt_all) as clk_cnt_all,
+        sum(tspn.impr_cnt_all) as impr_cnt_all,ROUND(sum(tspn.ad_spend)/sum(all_goods_num),2) as transaction_cost,
+        sum(tspn.all_order_pay_amt_all) as all_order_pay_amt_all,
+        sum(tspn.all_goods_num) as all_goods_num,sum(tspn.all_clk_cnt_all) as all_clk_cnt_all,sum(tspn.all_impr_cnt_all) as all_impr_cnt_all,
+        ROUND(sum(tspn.all_order_pay_amt_all)/sum(all_goods_num),2) as order_num_price
+--         ,sum(o.real_cost) as cost
+        from (select * from temu_spu_push_num order by add_date,mall_name ) tspn
+        inner join mes_sys s on tspn.mall_id = s.mall_id
+--         left join temu_order o on tspn.mall_id = o.mall_id
+--         AND date_format(tspn.add_date,'%Y%m%d') = date_format(o.parent_orderTime_str,'%Y%m%d')
+        <where>
+            <if test="mallName != null and mallName != ''">
+                AND tspn.mall_name like lower(concat('%', #{mallName}, '%'))
+            </if>
+            <if test="orderPayIncrRate != null and orderPayIncrRate != ''">
+                AND s.sys_name like lower(concat('%', #{orderPayIncrRate}, '%'))
+            </if>
+            <if test="allOrderPayIncrRate != null and allOrderPayIncrRate != ''">
+                AND s.project like lower(concat('%', #{orderPayIncrRate}, '%'))
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                AND date_format(add_date,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                AND date_format(add_date,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+            <if test="adSpendIncrRate != null and adSpendIncrRate != ''">
+                AND s.leader = #{adSpendIncrRate}
+            </if>
+        </where>
+        group by mall_id
+    </select>
+
+    <select id="getCost" parameterType="TemuSpuPushNum" resultMap="TemuSpuPushNumResult">
+        select sum(o.real_cost) as cost
+        from temu_order o
+        <where>
+            <if test="mallName != null and mallName != ''">
+                AND o.mall_name like lower(concat('%', #{mallName}, '%'))
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                AND date_format(o.parent_orderTime_str,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+        </where>
+    </select>
+
+
+    <select id="getTemuSpuPushNum" parameterType="TemuSpuPushNum" resultMap="TemuSpuPushNumResult">
+        <include refid="selectTemuSpuPushNumVo"/>
+        <where>
+            <if test="mallId != null and mallId != ''">
+                AND tspn.mall_id =#{mallId}
+            </if>
+            <if test="addDate != null and addDate != ''">
+                AND date_format(add_date,'%Y%m%d') &gt;= date_format(#{addDate},'%Y%m%d')
+                AND date_format(add_date,'%Y%m%d') &lt;= date_format(#{addDate},'%Y%m%d')
+            </if>
+        </where>
+    </select>
+
+    <update id="updateTemuSpuPushNum"  parameterType="TemuSpuPushNum">
+        update temu_spu_push_num
+        <set>
+            <if test="adSpend != null ">ad_spend = #{adSpend},</if>
+            <if test="orderPayAmtAll != null">order_pay_amt_all = #{orderPayAmtAll},</if>
+            <if test="goodsNum != null ">goods_num = #{goodsNum},</if>
+            <if test="clkCntAll != null">clk_cnt_all = #{clkCntAll},</if>
+            <if test="imprCntAll != null">impr_cnt_all = #{imprCntAll},</if>
+            <if test="transactionCost != null ">transaction_cost = #{transactionCost},</if>
+            <if test="transactionCostIncrRate != null">transaction_cost_incr_rate = #{transactionCostIncrRate},</if>
+            <if test="adSpendIncrRate != null ">ad_spend_incr_rate = #{adSpendIncrRate},</if>
+            <if test="orderPayIncrRate != null">order_pay_incr_rate = #{orderPayIncrRate},</if>
+            <if test="allOrderPayAmtAll != null">all_order_pay_amt_all = #{allOrderPayAmtAll},</if>
+            <if test="allOrderPayIncrRate != null">all_order_pay_incr_rate = #{allOrderPayIncrRate},</if>
+            <if test="allGoodsNum != null ">all_goods_num = #{allGoodsNum},</if>
+            <if test="allClkCntAll != null">all_clk_cnt_all = #{allClkCntAll},</if>
+            <if test="allImprCntAll != null">all_impr_cnt_all = #{allImprCntAll},</if>
+            <if test="orderNumPrice != null">order_num_price = #{orderNumPrice},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+
+    <select id="oper" parameterType="TemuSpuPushNum" resultMap="TemuSpuPushNumResult">
+        select tspn.id,s.project as ad_spend_incr_rate,tspn.mall_id, tspn.mall_name, sum(tspn.total_num) as total_num, sum(tspn.publish_num) as publish_num,
+        sum(tspn.ad_spend) as ad_spend,sum(tspn.order_pay_amt_all) as order_pay_amt_all,sum(tspn.goods_num) as goods_num,
+        sum(tspn.clk_cnt_all) as clk_cnt_all,
+        sum(tspn.impr_cnt_all) as impr_cnt_all,ROUND(sum(tspn.ad_spend)/sum(all_goods_num),2) as transaction_cost,
+        sum(tspn.all_order_pay_amt_all) as all_order_pay_amt_all,
+        sum(tspn.all_goods_num) as all_goods_num,sum(tspn.all_clk_cnt_all) as all_clk_cnt_all,sum(tspn.all_impr_cnt_all) as all_impr_cnt_all,
+        ROUND(sum(tspn.all_order_pay_amt_all)/sum(all_goods_num),2) as order_num_price
+        from temu_spu_push_num tspn
+        inner join mes_sys s on tspn.mall_id = s.mall_id
+        <where>
+            <if test="mallName != null and mallName != ''">
+                AND tspn.mall_name like lower(concat('%', #{mallName}, '%'))
+            </if>
+            <if test="orderPayIncrRate != null and orderPayIncrRate != ''">
+                AND s.sys_name like lower(concat('%', #{orderPayIncrRate}, '%'))
+            </if>
+            <if test="allOrderPayIncrRate != null and allOrderPayIncrRate != ''">
+                AND s.project like lower(concat('%', #{orderPayIncrRate}, '%'))
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                AND date_format(add_date,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                AND date_format(add_date,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+            <if test="adSpendIncrRate != null and adSpendIncrRate != ''">
+                AND s.leader = #{adSpendIncrRate}
+            </if>
+            <if test="transactionCostIncrRate != null and transactionCostIncrRate != ''">
+                AND s.employee = #{transactionCostIncrRate}
+            </if>
+        </where>
+        group by mall_id order by project
+    </select>
+
+
+    <select id="selEcharProject" parameterType="TemuSpuPushNum" resultMap="TemuSpuPushNumResult">
+        select s.project as ad_spend_incr_rate,add_date,sum(tspn.all_goods_num) as all_goods_num
+        from temu_spu_push_num tspn
+        inner join mes_sys s on tspn.mall_id = s.mall_id
+        where s.project is not null and s.project != ""
+            <if test="mallName != null and mallName != ''">
+                AND tspn.mall_name like lower(concat('%', #{mallName}, '%'))
+            </if>
+            <if test="orderPayIncrRate != null and orderPayIncrRate != ''">
+                AND s.sys_name like lower(concat('%', #{orderPayIncrRate}, '%'))
+            </if>
+            <if test="allOrderPayIncrRate != null and allOrderPayIncrRate != ''">
+                AND s.project like lower(concat('%', #{orderPayIncrRate}, '%'))
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                AND date_format(add_date,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                AND date_format(add_date,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+            <if test="adSpendIncrRate != null and adSpendIncrRate != ''">
+                AND s.leader = #{adSpendIncrRate}
+            </if>
+            <if test="transactionCostIncrRate != null and transactionCostIncrRate != ''">
+                AND s.employee = #{transactionCostIncrRate}
+            </if>
+
+        group by project,add_date order by add_date asc
+    </select>
+
+    <select id="selEcharGroup" parameterType="TemuSpuPushNum" resultMap="TemuSpuPushNumResult">
+        select (case when s.leader = '刘辉豪' then '劳仲铭' else s.leader END ) as ad_spend_incr_rate,add_date,sum(tspn.all_goods_num) as all_goods_num
+        from temu_spu_push_num tspn
+        inner join mes_sys s on tspn.mall_id = s.mall_id
+        where s.leader is not null and s.leader != ""
+        <if test="mallName != null and mallName != ''">
+            AND tspn.mall_name like lower(concat('%', #{mallName}, '%'))
+        </if>
+        <if test="orderPayIncrRate != null and orderPayIncrRate != ''">
+            AND s.sys_name like lower(concat('%', #{orderPayIncrRate}, '%'))
+        </if>
+        <if test="allOrderPayIncrRate != null and allOrderPayIncrRate != ''">
+            AND s.project like lower(concat('%', #{orderPayIncrRate}, '%'))
+        </if>
+        <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+            AND date_format(add_date,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+        </if>
+        <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+            AND date_format(add_date,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+        </if>
+        <if test="adSpendIncrRate != null and adSpendIncrRate != ''">
+            AND s.leader = #{adSpendIncrRate}
+        </if>
+        <if test="transactionCostIncrRate != null and transactionCostIncrRate != ''">
+            AND s.employee = #{transactionCostIncrRate}
+        </if>
+
+        group by leader,add_date order by add_date asc
+    </select>
+
+</mapper>

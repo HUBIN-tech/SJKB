@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.temu.TemuBatchOrderMapper">
+
+    <resultMap type="TemuBatchOrder" id="TemuBatchOrderResult">
+        <result property="id"    column="id"    />
+        <result property="mallId"    column="mall_id"    />
+        <result property="mallName"    column="mall_name"    />
+        <result property="parentOrderSn"    column="parent_order_sn"    />
+        <result property="batchOrderNo"    column="batch_order_no"    />
+        <result property="ifHave"    column="if_have"    />
+        <result property="createDate"    column="create_date"    />
+    </resultMap>
+
+    <sql id="selectTemuBatchOrderVo">
+        select id, mall_id, mall_name, parent_order_sn, batch_order_no, if_have, create_date from temu_batch_order
+    </sql>
+
+    <select id="selectTemuBatchOrderList" parameterType="TemuBatchOrder" resultMap="TemuBatchOrderResult">
+        <include refid="selectTemuBatchOrderVo"/>
+<!--        <where>-->
+        where batch_order_no is not null
+            <if test="mallId != null "> and mall_id = #{mallId}</if>
+            <if test="mallName != null  and mallName != ''"> and mall_name like concat('%', #{mallName}, '%')</if>
+            <if test="parentOrderSn != null  and parentOrderSn != ''"> and parent_order_sn = #{parentOrderSn}</if>
+            <if test="batchOrderNo != null  and batchOrderNo != ''"> and batch_order_no = #{batchOrderNo}</if>
+            <if test="ifHave != null  and ifHave != ''"> and if_have = #{ifHave}</if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                AND date_format(create_date,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                AND date_format(create_date,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+<!--        </where>-->
+    </select>
+
+    <select id="selectTemuBatchOrderById" parameterType="Long" resultMap="TemuBatchOrderResult">
+        <include refid="selectTemuBatchOrderVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertTemuBatchOrder" parameterType="TemuBatchOrder" useGeneratedKeys="true" keyProperty="id">
+        insert into temu_batch_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="mallId != null">mall_id,</if>
+            <if test="mallName != null">mall_name,</if>
+            <if test="parentOrderSn != null">parent_order_sn,</if>
+            <if test="batchOrderNo != null">batch_order_no,</if>
+            <if test="ifHave != null">if_have,</if>
+            <if test="createDate != null">create_date,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="mallId != null">#{mallId},</if>
+            <if test="mallName != null">#{mallName},</if>
+            <if test="parentOrderSn != null">#{parentOrderSn},</if>
+            <if test="batchOrderNo != null">#{batchOrderNo},</if>
+            <if test="ifHave != null">#{ifHave},</if>
+            <if test="createDate != null">#{createDate},</if>
+        </trim>
+        ON DUPLICATE KEY UPDATE if_have = #{ifHave}
+    </insert>
+
+    <update id="updateTemuBatchOrder" parameterType="TemuBatchOrder">
+        update temu_batch_order
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="mallId != null">mall_id = #{mallId},</if>
+            <if test="mallName != null">mall_name = #{mallName},</if>
+            <if test="parentOrderSn != null">parent_order_sn = #{parentOrderSn},</if>
+            <if test="batchOrderNo != null">batch_order_no = #{batchOrderNo},</if>
+            <if test="ifHave != null">if_have = #{ifHave},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="updateBatchOrder" parameterType="TemuBatchOrder">
+        update temu_batch_order
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="ifHave != null">if_have = #{ifHave},</if>
+        </trim>
+        where parent_order_sn = #{parentOrderSn} and batch_order_no = #{batchOrderNo}
+    </update>
+
+    <delete id="deleteTemuBatchOrderById" parameterType="Long">
+        delete from temu_batch_order where id = #{id}
+    </delete>
+
+    <delete id="deleteTemuBatchOrderByIds" parameterType="String">
+        delete from temu_batch_order where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

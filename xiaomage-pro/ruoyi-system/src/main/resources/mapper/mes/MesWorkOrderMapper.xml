@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.mes.MesWorkOrderMapper">
+
+    <resultMap type="MesWorkOrder" id="MesWorkOrderResult">
+        <result property="id"    column="id"    />
+        <result property="shipmentNo"    column="shipment_no"    />
+        <result property="orderNo"    column="order_no"    />
+        <result property="codeNo"    column="code_no"    />
+        <result property="mappingCode"    column="mapping_code"    />
+        <result property="img"    column="img"    />
+        <result property="remark"    column="remark"    />
+        <result property="assigner"    column="assigner"    />
+        <result property="status"    column="status"    />
+        <result property="problem"    column="problem"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="finshTime"    column="finsh_time"    />
+        <result property="mallName"    column="mall_name"    />
+        <result property="childId"    column="child_id"    />
+    </resultMap>
+
+    <sql id="selectMesWorkOrderVo">
+        select id, shipment_no, order_no, code_no, mapping_code, img, remark, assigner, status, problem, create_time, finsh_time, mall_name from mes_work_order
+    </sql>
+
+    <select id="selectMesWorkOrderList" parameterType="MesWorkOrder" resultMap="MesWorkOrderResult">
+        <include refid="selectMesWorkOrderVo"/>
+        <where>
+            <if test="shipmentNo != null  and shipmentNo != ''"> and shipment_no = #{shipmentNo}</if>
+            <if test="orderNo != null  and orderNo != ''"> and order_no = #{orderNo}</if>
+            <if test="codeNo != null  and codeNo != ''"> and code_no = #{codeNo}</if>
+            <if test="mappingCode != null  and mappingCode != ''"> and mapping_code = #{mappingCode}</if>
+            <if test="img != null  and img != ''"> and img = #{img}</if>
+            <if test="assigner != null  and assigner != ''"> and assigner = #{assigner}</if>
+            <if test="status != null "> and status = #{status}</if>
+            <if test="problem != null  and problem != ''"> and problem = #{problem}</if>
+            <if test="finshTime != null "> and finsh_time = #{finshTime}</if>
+            <if test="mallName != null  and mallName != ''"> and mall_name like concat('%', #{mallName}, '%')</if>
+        </where>
+    </select>
+
+    <select id="selectMesWorkOrderById" parameterType="Long" resultMap="MesWorkOrderResult">
+        <include refid="selectMesWorkOrderVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertMesWorkOrder" parameterType="MesWorkOrder" useGeneratedKeys="true" keyProperty="id">
+        insert into mes_work_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="shipmentNo != null">shipment_no,</if>
+            <if test="orderNo != null">order_no,</if>
+            <if test="codeNo != null">code_no,</if>
+            <if test="mappingCode != null">mapping_code,</if>
+            <if test="img != null">img,</if>
+            <if test="remark != null">remark,</if>
+            <if test="assigner != null">assigner,</if>
+            <if test="status != null">status,</if>
+            <if test="problem != null">problem,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="finshTime != null">finsh_time,</if>
+            <if test="mallName != null">mall_name,</if>
+            <if test="childId != null">child_id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="shipmentNo != null">#{shipmentNo},</if>
+            <if test="orderNo != null">#{orderNo},</if>
+            <if test="codeNo != null">#{codeNo},</if>
+            <if test="mappingCode != null">#{mappingCode},</if>
+            <if test="img != null">#{img},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="assigner != null">#{assigner},</if>
+            <if test="status != null">#{status},</if>
+            <if test="problem != null">#{problem},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="finshTime != null">#{finshTime},</if>
+            <if test="mallName != null">#{mallName},</if>
+            <if test="childId != null">#{childId},</if>
+        </trim>
+        ON DUPLICATE KEY UPDATE order_no = #{orderNo}
+    </insert>
+
+    <update id="updateMesWorkOrder" parameterType="MesWorkOrder">
+        update mes_work_order
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="shipmentNo != null">shipment_no = #{shipmentNo},</if>
+            <if test="orderNo != null">order_no = #{orderNo},</if>
+            <if test="codeNo != null">code_no = #{codeNo},</if>
+            <if test="mappingCode != null">mapping_code = #{mappingCode},</if>
+            <if test="img != null">img = #{img},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="assigner != null">assigner = #{assigner},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="problem != null">problem = #{problem},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="finshTime != null">finsh_time = #{finshTime},</if>
+            <if test="mallName != null">mall_name = #{mallName},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMesWorkOrderById" parameterType="Long">
+        delete from mes_work_order where id = #{id}
+    </delete>
+
+    <delete id="deleteMesWorkOrderByIds" parameterType="String">
+        delete from mes_work_order where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

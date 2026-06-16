@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.mes.TemuOperRecordMapper">
+
+    <resultMap type="TemuOperRecord" id="TemuOperRecordResult">
+        <id     property="id"           column="id"            />
+        <result property="createBy"   column="create_by"   />
+        <result property="createTime"       column="create_time"       />
+        <result property="mallName"      column="mall_name"      />
+        <result property="dataNum"          column="data_num"           />
+        <result property="completeNum"       column="complete_num"       />
+        <result property="status"     column="status"     />
+        <result property="completeTime"   column="complete_time"   />
+        <result property="title" column="title"/>
+        <result property="content"        column="content"        />
+    </resultMap>
+
+    <sql id="selectTemuOperRecordVo">
+        select op.id,op.create_by, op.create_time, op.mall_name, op.data_num, op.complete_num, op.status,op.complete_time,op.title,op.content
+        from temu_oper_record op
+    </sql>
+
+    <select id="getTemuOperRecordList" parameterType="TemuOperRecord" resultMap="TemuOperRecordResult">
+        <include refid="selectTemuOperRecordVo"/>
+        <where>
+            <if test="id != null and id != ''">
+                AND id =#{id}
+            </if>
+            <if test="mallName != null and mallName != ''">
+                AND mall_name =#{mallName}
+            </if>
+            <if test="createBy != null and createBy != ''">
+                AND create_by =#{createBy}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <update id="updateTemuOperRecord" parameterType="TemuOperRecord">
+        update temu_oper_record
+        <set>
+            <if test="status != null ">status = #{status},</if>
+            <if test="completeTime != null ">complete_time = #{completeTime},</if>
+            <if test="completeNum != null ">complete_num = #{completeNum},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <select id="getTemuOperRecord"  resultMap="TemuOperRecordResult">
+        <include refid="selectTemuOperRecordVo"/>
+        WHERE id = #{id}
+    </select>
+
+    <insert id="saveOrUpOpOrder" parameterType="OpOrder" useGeneratedKeys="true" keyProperty="id">
+        insert into op_order
+        (mall_id,mall_name,order_sn,parent_order_sn,sku_code,thumb_url,sku_id,spec,produced_time)
+        values(
+        #{mallId},#{mallName},#{orderSn},#{parentOrderSn},#{skuCode},#{thumbUrl},#{skuId},#{spec},#{producedTime}
+        )
+        ON DUPLICATE KEY UPDATE sku_id = #{skuId},spec = #{spec},produced_time = #{producedTime};
+    </insert>
+
+    <resultMap type="OpOrder" id="OpOrderResult">
+        <id     property="id"           column="id"            />
+        <result property="mall_id"   column="mallId"   />
+        <result property="mall_name"       column="mallName"       />
+        <result property="order_sn"      column="orderSn"      />
+        <result property="parent_order_sn"          column="parentOrderSn"           />
+        <result property="sku_code"       column="skuCode"       />
+        <result property="thumb_url"     column="thumbUrl"     />
+    </resultMap>
+
+    <insert id="saveTemuOperRecord" parameterType="TemuOperRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into temu_oper_record(
+        <if test="id != null and id != 0">id,</if>
+        <if test="createBy != null ">create_by,</if>
+        <if test="mallName != null  ">mall_name,</if>
+        <if test="dataNum != null  ">data_num,</if>
+        <if test="status != null  ">status,</if>
+        <if test="title != null  ">title,</if>
+        <if test="content != null  ">content,</if>
+        <if test="createTime != null ">create_time</if>
+        ) values (
+        <if test="id != null and id != 0">#{id},</if>
+        <if test="createBy != null ">#{createBy},</if>
+        <if test="mallName != null ">#{mallName},</if>
+        <if test="dataNum != null  ">#{dataNum},</if>
+        <if test="status != null  ">#{status},</if>
+        <if test="title != null ">#{title},</if>
+        <if test="content != null  ">#{content},</if>
+        <if test="createTime != null  ">#{createTime}</if>
+        )
+    </insert>
+
+    <resultMap type="MarketingEnroll" id="MarketingEnrollResult">
+        <result property="id"    column="id"    />
+        <result property="mallName"    column="mall_name"    />
+        <result property="skc"    column="skc"    />
+        <result property="extCode"    column="ext_code"    />
+        <result property="dailyPrice"    column="daily_price"    />
+        <result property="activityPrice"    column="activity_price"    />
+    </resultMap>
+
+
+    <insert id="insertMarketingEnroll" parameterType="MarketingEnroll" useGeneratedKeys="true" keyProperty="id">
+        insert into marketing_enroll
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="mallName != null">mall_name,</if>
+            <if test="extCode != null">ext_code,</if>
+            <if test="skc != null">skc,</if>
+            <if test="dailyPrice != null">daily_price,</if>
+            <if test="activityPrice != null">activity_price,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="mallName != null">#{mallName},</if>
+            <if test="extCode != null">#{extCode},</if>
+            <if test="skc != null">#{skc},</if>
+            <if test="dailyPrice != null">#{dailyPrice},</if>
+            <if test="activityPrice != null">#{activityPrice},</if>
+        </trim>
+    </insert>
+
+
+
+</mapper>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.mes.TemuTargetAppealsMapper">
+
+    <resultMap type="TemuTargetAppeals" id="TemuTargetAppealsResult">
+        <result property="id"    column="id"    />
+        <result property="parentOrderSn"    column="parent_order_sn"    />
+        <result property="violationType"    column="violation_type"    />
+        <result property="violationPrice"    column="violation_price"    />
+        <result property="appealReason"    column="appeal_reason"    />
+        <result property="appealStage"    column="appeal_stage"    />
+        <result property="isAppeal"    column="is_appeal"    />
+        <result property="mallId"    column="mall_id"    />
+        <result property="mallName"    column="mall_name"    />
+    </resultMap>
+
+    <sql id="selectTemuTargetAppealsVo">
+        select id, parent_order_sn, violation_type, violation_price, appeal_reason, appeal_stage, is_appeal, mall_id, mall_name from temu_target_appeals
+    </sql>
+
+    <select id="selectTemuTargetAppealsList" parameterType="TemuTargetAppeals" resultMap="TemuTargetAppealsResult">
+        <include refid="selectTemuTargetAppealsVo"/>
+        <where>
+            <if test="parentOrderSn != null  and parentOrderSn != ''"> and parent_order_sn = #{parentOrderSn}</if>
+            <if test="violationType != null "> and violation_type = #{violationType}</if>
+            <if test="violationPrice != null "> and violation_price = #{violationPrice}</if>
+            <if test="appealReason != null  and appealReason != ''"> and appeal_reason = #{appealReason}</if>
+            <if test="appealStage != null "> and appeal_stage = #{appealStage}</if>
+            <if test="isAppeal != null  and isAppeal != ''"> and is_appeal = #{isAppeal}</if>
+            <if test="mallId != null "> and mall_id = #{mallId}</if>
+            <if test="mallName != null  and mallName != ''">and mall_name = #{mallName} </if>
+<!--            <if test="mallName != null  and mallName != ''"> and mall_name like concat('%', #{mallName}, '%')</if>-->
+        </where>
+    </select>
+
+
+
+</mapper>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.temu.TemuReturnCostMapper">
+
+    <resultMap type="TemuReturnCost" id="TemuReturnCostResult">
+        <result property="id"    column="id"    />
+        <result property="mallId"    column="mall_id"    />
+        <result property="mallName"    column="mall_name"    />
+        <result property="reconciliationId"    column="reconciliation_id"    />
+        <result property="wayBillSn"    column="way_bill_sn"    />
+        <result property="parentOrderSn"    column="parent_order_sn"    />
+        <result property="deductTypeDesc"    column="deduct_type_desc"    />
+        <result property="totalCharge"    column="total_charge"    />
+        <result property="sellerCurrency"    column="seller_currency"    />
+    </resultMap>
+
+    <sql id="selectTemuReturnCostVo">
+        select id, mall_id, mall_name, reconciliation_id, way_bill_sn, parent_order_sn, deduct_type_desc, total_charge, seller_currency from temu_return_cost
+    </sql>
+
+    <select id="selectTemuReturnCostList" parameterType="TemuReturnCost" resultMap="TemuReturnCostResult">
+        <include refid="selectTemuReturnCostVo"/>
+        <where>
+            <if test="mallId != null "> and mall_id = #{mallId}</if>
+            <if test="mallName != null  and mallName != ''"> and mall_name like concat('%', #{mallName}, '%')</if>
+            <if test="reconciliationId != null  and reconciliationId != ''"> and reconciliation_id = #{reconciliationId}</if>
+            <if test="wayBillSn != null  and wayBillSn != ''"> and way_bill_sn = #{wayBillSn}</if>
+            <if test="parentOrderSn != null  and parentOrderSn != ''"> and parent_order_sn = #{parentOrderSn}</if>
+            <if test="deductTypeDesc != null  and deductTypeDesc != ''"> and deduct_type_desc = #{deductTypeDesc}</if>
+            <if test="totalCharge != null  and totalCharge != ''"> and total_charge = #{totalCharge}</if>
+            <if test="sellerCurrency != null  and sellerCurrency != ''"> and seller_currency = #{sellerCurrency}</if>
+        </where>
+    </select>
+
+    <select id="selectTemuReturnCostById" parameterType="Long" resultMap="TemuReturnCostResult">
+        <include refid="selectTemuReturnCostVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertTemuReturnCost" parameterType="TemuReturnCost" useGeneratedKeys="true" keyProperty="id">
+        insert into temu_return_cost
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="mallId != null">mall_id,</if>
+            <if test="mallName != null">mall_name,</if>
+            <if test="reconciliationId != null">reconciliation_id,</if>
+            <if test="wayBillSn != null">way_bill_sn,</if>
+            <if test="parentOrderSn != null">parent_order_sn,</if>
+            <if test="deductTypeDesc != null">deduct_type_desc,</if>
+            <if test="totalCharge != null">total_charge,</if>
+            <if test="sellerCurrency != null">seller_currency,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="mallId != null">#{mallId},</if>
+            <if test="mallName != null">#{mallName},</if>
+            <if test="reconciliationId != null">#{reconciliationId},</if>
+            <if test="wayBillSn != null">#{wayBillSn},</if>
+            <if test="parentOrderSn != null">#{parentOrderSn},</if>
+            <if test="deductTypeDesc != null">#{deductTypeDesc},</if>
+            <if test="totalCharge != null">#{totalCharge},</if>
+            <if test="sellerCurrency != null">#{sellerCurrency},</if>
+        </trim>
+        ON DUPLICATE KEY UPDATE total_charge = #{totalCharge}
+    </insert>
+
+    <update id="updateTemuReturnCost" parameterType="TemuReturnCost">
+        update temu_return_cost
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="mallId != null">mall_id = #{mallId},</if>
+            <if test="mallName != null">mall_name = #{mallName},</if>
+            <if test="reconciliationId != null">reconciliation_id = #{reconciliationId},</if>
+            <if test="wayBillSn != null">way_bill_sn = #{wayBillSn},</if>
+            <if test="parentOrderSn != null">parent_order_sn = #{parentOrderSn},</if>
+            <if test="deductTypeDesc != null">deduct_type_desc = #{deductTypeDesc},</if>
+            <if test="totalCharge != null">total_charge = #{totalCharge},</if>
+            <if test="sellerCurrency != null">seller_currency = #{sellerCurrency},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteTemuReturnCostById" parameterType="Long">
+        delete from temu_return_cost where id = #{id}
+    </delete>
+
+    <delete id="deleteTemuReturnCostByIds" parameterType="String">
+        delete from temu_return_cost where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

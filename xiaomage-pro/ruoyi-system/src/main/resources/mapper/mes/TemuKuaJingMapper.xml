@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.mes.TemuKuaJingMapper">
+    <resultMap type="TemuAccountPush" id="TemuAccountPushResult">
+        <id     property="id"                 column="id"                />
+        <result property="createDate"         column="create_date"       />
+        <result property="mallId"             column="mall_id"           />
+        <result property="mallName"           column="mall_name"         />
+        <result property="fundAccount"        column="fund_account"      />
+        <result property="createTime"         column="create_time"       />
+        <result property="statusCode"         column="status_code"       />
+        <result property="statusDate"         column="status_date"       />
+        <result property="price"              column="price"             />
+        <result property="withdrawOrderId"    column="withdraw_order_id" />
+    </resultMap>
+
+    <select id="getTemuAccountPush" parameterType="TemuAccountPush" resultMap="TemuAccountPushResult">
+        <include refid="selectTemuAccountPushVo"/>
+        WHERE TO_DAYS(tap.create_date) = TO_DAYS(#{createDate}) and tap.mall_id = #{mallId} and tap.withdraw_order_id = #{withdrawOrderId}
+    </select>
+
+    <sql id="selectTemuAccountPushVo">
+        select tap.id, tap.create_date, tap.mall_id, tap.mall_name, tap.fund_account, tap.create_time, tap.status_code,
+               tap.status_date,tap.price,tap.withdraw_order_id
+        from temu_account_push tap
+    </sql>
+
+    <insert id="saveTemuAccountPush" parameterType="TemuAccountPush" useGeneratedKeys="true" keyProperty="id">
+        insert into temu_account_push (
+        <if test="id != null and id != 0">id,</if>
+        <if test="createDate != null ">create_date,</if>
+        <if test="mallId != null ">mall_id,</if>
+        <if test="mallName != null  ">mall_name,</if>
+        <if test="fundAccount != null  ">fund_account,</if>
+        <if test="createTime != null  ">create_time,</if>
+        <if test="statusCode != null  ">status_code,</if>
+        <if test="statusDate != null ">status_date,</if>
+        <if test="price != null  ">price,</if>
+        <if test="withdrawOrderId != null  ">withdraw_order_id</if>
+        )values(
+        <if test="id != null and id != 0">#{id},</if>
+        <if test="createDate != null ">#{createDate},</if>
+        <if test="mallId != null ">#{mallId},</if>
+        <if test="mallName != null  ">#{mallName},</if>
+        <if test="fundAccount != null  ">#{fundAccount},</if>
+        <if test="createTime != null  ">#{createTime},</if>
+        <if test="statusCode != null  ">#{statusCode},</if>
+        <if test="statusDate != null ">#{statusDate},</if>
+        <if test="price != null  ">#{price},</if>
+        <if test="withdrawOrderId != null  ">#{withdrawOrderId}</if>
+        )
+    </insert>
+
+    <update id="updateTemuAccountPush" parameterType="TemuAccountPush">
+        update temu_account_push
+        <set>
+            <if test="createDate != null ">create_date = #{createDate},</if>
+            <if test="mallId != null ">mall_id = #{mallId},</if>
+            <if test="mallName != null">mall_name = #{mallName},</if>
+            <if test="fundAccount != null ">fund_account = #{fundAccount},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="statusCode != null">status_code = #{statusCode},</if>
+            <if test="statusDate != null  ">status_date = #{statusDate},</if>
+            <if test="price != null ">price = #{price},</if>
+            <if test="withdrawOrderId != null  ">withdraw_order_id = #{withdrawOrderId},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+
+
+</mapper>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.temu.TemuTrafficAccelerationMapper">
+
+    <resultMap type="TemuTrafficAcceleration" id="TemuTrafficAccelerationResult">
+        <result property="id"    column="id"    />
+        <result property="mallId"    column="mall_id"    />
+        <result property="mallName"    column="mall_name"    />
+        <result property="extCode"    column="ext_code"    />
+        <result property="spuId"    column="spu_id"    />
+        <result property="statusRemark"    column="status_remark"    />
+        <result property="status"    column="status"    />
+        <result property="upPrice"    column="up_price"    />
+        <result property="upUser"    column="up_user"    />
+        <result property="addDate"    column="add_date"    />
+    </resultMap>
+
+    <sql id="selectTemuTrafficAccelerationVo">
+        select id, mall_id, mall_name, ext_code, spu_id, status_remark, status, up_price, up_user, add_date from temu_traffic_acceleration
+    </sql>
+
+    <select id="selectTemuTrafficAccelerationList" parameterType="TemuTrafficAcceleration" resultMap="TemuTrafficAccelerationResult">
+        select ta.id, ta.mall_id, ta.mall_name, ta.ext_code, ta.spu_id, ta.status_remark, ta.status, ta.up_price, ta.up_user, ta.add_date from temu_traffic_acceleration ta
+        inner join mes_sys s on ta.mall_id = s.mall_id
+        <where>
+            <if test="mallId != null "> and ta.mall_id = #{mallId}</if>
+            <if test="mallName != null  and mallName != ''"> and ta.mall_name like concat('%', #{mallName}, '%')</if>
+            <if test="extCode != null  and extCode != ''"> and ta.ext_code = #{extCode}</if>
+            <if test="spuId != null "> and ta.spu_id = #{spuId}</if>
+            <if test="statusRemark != null  and statusRemark != ''"> and s.leader = #{statusRemark}</if>
+            <if test="status != null "> and ta.status = #{status}</if>
+            <if test="upPrice != null "> and ta.up_price = #{upPrice}</if>
+            <if test="upUser != null  and upUser != ''"> and ta.up_user = #{upUser}</if>
+            <if test="addDate != null  and addDate != ''"> and ta.add_date = #{addDate}</if>
+            <if test="1 == 1"> and ta.add_date = CURDATE()</if>
+        </where>
+
+    </select>
+
+    <select id="selectTemuTrafficAccelerationById" parameterType="Long" resultMap="TemuTrafficAccelerationResult">
+        <include refid="selectTemuTrafficAccelerationVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertTemuTrafficAcceleration" parameterType="TemuTrafficAcceleration" useGeneratedKeys="true" keyProperty="id">
+        insert into temu_traffic_acceleration
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="mallId != null">mall_id,</if>
+            <if test="mallName != null">mall_name,</if>
+            <if test="extCode != null">ext_code,</if>
+            <if test="spuId != null">spu_id,</if>
+            <if test="statusRemark != null">status_remark,</if>
+            <if test="status != null">status,</if>
+            <if test="upPrice != null">up_price,</if>
+            <if test="upUser != null">up_user,</if>
+            <if test="addDate != null">add_date,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="mallId != null">#{mallId},</if>
+            <if test="mallName != null">#{mallName},</if>
+            <if test="extCode != null">#{extCode},</if>
+            <if test="spuId != null">#{spuId},</if>
+            <if test="statusRemark != null">#{statusRemark},</if>
+            <if test="status != null">#{status},</if>
+            <if test="upPrice != null">#{upPrice},</if>
+            <if test="upUser != null">#{upUser},</if>
+            <if test="addDate != null">#{addDate},</if>
+        </trim>
+        ON DUPLICATE KEY UPDATE
+        id = id
+    </insert>
+
+    <update id="updateTemuTrafficAcceleration" parameterType="TemuTrafficAcceleration">
+        update temu_traffic_acceleration
+        <trim prefix="SET" suffixOverrides=",">
+<!--            <if test="mallId != null">mall_id = #{mallId},</if>-->
+<!--            <if test="mallName != null">mall_name = #{mallName},</if>-->
+<!--            <if test="extCode != null">ext_code = #{extCode},</if>-->
+<!--            <if test="spuId != null">spu_id = #{spuId},</if>-->
+            <if test="statusRemark != null">status_remark = #{statusRemark},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="upPrice != null">up_price = #{upPrice},</if>
+            <if test="upUser != null">up_user = #{upUser},</if>
+            <if test="addDate != null">add_date = #{addDate},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteTemuTrafficAccelerationById" parameterType="Long">
+        delete from temu_traffic_acceleration where id = #{id}
+    </delete>
+
+    <delete id="deleteTemuTrafficAccelerationByIds" parameterType="String">
+        delete from temu_traffic_acceleration where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
